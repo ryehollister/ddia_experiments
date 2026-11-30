@@ -1,12 +1,19 @@
 // Package postgres
 package postgres
 
-// https://golang.testcontainers.org/modules/postgres/
+import (
+	"context"
 
-func InitPostgresContainer() (any, error) {
-	// ctx := context.Background()
-	//
-	// postgresContainer
+	"github.com/testcontainers/testcontainers-go/modules/postgres"
+)
 
-	return nil, nil
+func InitPostgresContainer() (*postgres.PostgresContainer, error) {
+	ctx := context.Background()
+
+	postgresContainer, err := postgres.Run(ctx,
+		"postgres:16-alpine",
+		postgres.BasicWaitStrategies(),
+	)
+
+	return postgresContainer, err
 }
