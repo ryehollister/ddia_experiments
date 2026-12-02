@@ -11,7 +11,7 @@ func InitPostgresContainer() (*postgres.PostgresContainer, error) {
 	ctx := context.Background()
 
 	postgresContainer, err := postgres.Run(ctx,
-		"postgres:16-alpine",
+		"postgres:latest",
 		postgres.BasicWaitStrategies(),
 	)
 
