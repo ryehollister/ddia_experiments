@@ -40,3 +40,24 @@ func ExecuteCommand(postgresContainer *postgres.PostgresContainer, sql string, a
 
 	return nil
 }
+
+func ExecuteQuery(postgresContainer *postgres.PostgresContainer, sql string, arguments ...any) (pgx.Rows, error) {
+	ctx := context.Background()
+
+	connString, err := postgresContainer.ConnectionString(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	conn, err := pgx.Connect(ctx, connString)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	rows, err := conn.Query(ctx, sql, arguments...)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	return rows, nil
+}
