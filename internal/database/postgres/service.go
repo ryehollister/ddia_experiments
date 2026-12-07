@@ -20,15 +20,26 @@ func InitPostgresContainer() (*postgres.PostgresContainer, error) {
 	return postgresContainer, err
 }
 
-func ExecuteCommand(postgresContainer *postgres.PostgresContainer, sql string, arguments ...any) error {
+func GetPostgresConnection(postgresContainer *postgres.PostgresContainer) (*pgx.Conn, error) {
 	ctx := context.Background()
 
 	connString, err := postgresContainer.ConnectionString(ctx)
 	if err != nil {
-		return fmt.Errorf("unexpected error - %v", err)
+		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
 
 	conn, err := pgx.Connect(ctx, connString)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	return conn, nil
+}
+
+func ExecuteCommand(postgresContainer *postgres.PostgresContainer, sql string, arguments ...any) error {
+	ctx := context.Background()
+
+	conn, err := GetPostgresConnection(postgresContainer)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %v", err)
 	}
@@ -44,12 +55,7 @@ func ExecuteCommand(postgresContainer *postgres.PostgresContainer, sql string, a
 func ExecuteQuery(postgresContainer *postgres.PostgresContainer, sql string, arguments ...any) (pgx.Rows, error) {
 	ctx := context.Background()
 
-	connString, err := postgresContainer.ConnectionString(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("unexpected error - %v", err)
-	}
-
-	conn, err := pgx.Connect(ctx, connString)
+	conn, err := GetPostgresConnection(postgresContainer)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
