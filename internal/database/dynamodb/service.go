@@ -33,9 +33,9 @@ func GetDynamoDBClient(dynamboDBContainer *testcontainers.DynamoDBContainer) (*d
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
 
-	db := dynamodb.NewFromConfig(cfg, func(o *dynamodb.Options) {
+	dbClient := dynamodb.NewFromConfig(cfg, func(o *dynamodb.Options) {
 		o.BaseEndpoint = &endpoint
 	})
 
-	return db, nil
+	return dbClient, nil
 }
