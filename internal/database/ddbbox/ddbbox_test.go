@@ -1,5 +1,5 @@
-// Package dynamodb
-package dynamodb
+// Package ddbbox
+package ddbbox
 
 import "testing"
 

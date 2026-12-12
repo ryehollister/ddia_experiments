@@ -1,5 +1,5 @@
-// Package postgres
-package postgres
+// Package pgbox
+package pgbox
 
 import (
 	"context"
