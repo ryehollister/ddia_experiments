@@ -7,13 +7,13 @@ import (
 	"ddia_experiments/internal/database/pgbox"
 )
 
-func TestCreateTestUsersTable(t *testing.T) {
+func TestUsersTable(t *testing.T) {
 	postgresContainer, err := pgbox.InitPostgresContainer()
 	if err != nil {
 		t.Errorf("unexpected error - %v", err)
 	}
 
-	err = CreateUsersTable(postgresContainer)
+	err = CreateTables(postgresContainer)
 	if err != nil {
 		t.Errorf("unexpected error - %v", err)
 	}
