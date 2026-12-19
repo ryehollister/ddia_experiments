@@ -12,18 +12,18 @@ import (
 func InitPostgresContainer() (*postgres.PostgresContainer, error) {
 	ctx := context.Background()
 
-	postgresContainer, err := postgres.Run(ctx,
+	pgc, err := postgres.Run(ctx,
 		"postgres:latest",
 		postgres.BasicWaitStrategies(),
 	)
 
-	return postgresContainer, err
+	return pgc, err
 }
 
-func GetPostgresConnection(postgresContainer *postgres.PostgresContainer) (*pgx.Conn, error) {
+func GetPostgresConnection(pgc *postgres.PostgresContainer) (*pgx.Conn, error) {
 	ctx := context.Background()
 
-	connString, err := postgresContainer.ConnectionString(ctx)
+	connString, err := pgc.ConnectionString(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
@@ -36,10 +36,10 @@ func GetPostgresConnection(postgresContainer *postgres.PostgresContainer) (*pgx.
 	return conn, nil
 }
 
-func ExecuteCommand(postgresContainer *postgres.PostgresContainer, sql string, arguments ...any) error {
+func ExecuteCommand(pgc *postgres.PostgresContainer, sql string, arguments ...any) error {
 	ctx := context.Background()
 
-	conn, err := GetPostgresConnection(postgresContainer)
+	conn, err := GetPostgresConnection(pgc)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %v", err)
 	}
@@ -52,10 +52,10 @@ func ExecuteCommand(postgresContainer *postgres.PostgresContainer, sql string, a
 	return nil
 }
 
-func ExecuteQuery(postgresContainer *postgres.PostgresContainer, sql string, arguments ...any) (pgx.Rows, error) {
+func ExecuteQuery(pgc *postgres.PostgresContainer, sql string, arguments ...any) (pgx.Rows, error) {
 	ctx := context.Background()
 
-	conn, err := GetPostgresConnection(postgresContainer)
+	conn, err := GetPostgresConnection(pgc)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
@@ -66,4 +66,20 @@ func ExecuteQuery(postgresContainer *postgres.PostgresContainer, sql string, arg
 	}
 
 	return rows, nil
+}
+
+func ExecuteQueryAndCollectRows[T any](pgc *postgres.PostgresContainer, sql string, arguments ...any) ([]T, error) {
+	rows, err := ExecuteQuery(pgc, sql, arguments...)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	defer rows.Close()
+
+	entries, err := pgx.CollectRows(rows, pgx.RowToStructByName[T])
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	return entries, nil
 }
