@@ -19,12 +19,8 @@ import (
 *
  */
 
-type TableWithUserID struct {
-	UserID int `db:"user_id" json:"user_id"`
-}
-
 type User struct {
-	TableWithUserID
+	UserID      int         `db:"user_id" json:"user_id"`
 	FirstName   string      `db:"first_name" json:"first_name"`
 	LastName    string      `db:"last_name" json:"last_name"`
 	PhotoURL    string      `db:"photo_url" json:"photo_url"`
@@ -41,22 +37,22 @@ type Region struct {
 }
 
 type Positions struct {
-	TableWithUserID
+	UserID       int    `db:"user_id" json:"user_id"`
 	JobTitle     string `db:"job_title" json:"job_title"`
 	Organization string `db:"organization" json:"organization"`
 }
 
 type Education struct {
-	TableWithUserID
+	UserID     int    `db:"user_id" json:"user_id"`
 	SchoolName string `db:"school_name" json:"school_name"`
-	Start      int    `db:"start" json:"start"`
-	End        int    `db:"end" json:"end"`
+	StartYear  int    `db:"start_year" json:"start"`
+	EndYear    int    `db:"end_year" json:"end"`
 }
 
 type ContactInfo struct {
-	TableWithUserID
-	Type string `db:"type" json:"type"`
-	URL  string `db:"url" json:"url"`
+	UserID int    `db:"user_id" json:"user_id"`
+	Type   string `db:"type" json:"type"`
+	URL    string `db:"url" json:"url"`
 }
 
 func CreateUser(pgc *postgres.PostgresContainer, user User) error {
@@ -65,18 +61,22 @@ func CreateUser(pgc *postgres.PostgresContainer, user User) error {
 		return fmt.Errorf("unexpected error - %v", err)
 	}
 
+	// fix this
 	sql := fmt.Sprintf(`
-		INSERT into users_table
-			VALUES %s
+		INSERT INTO users_table
+			SELECT * FROM json_populate_record(NULL::users_table, $$%s$$)
+		;
 	`, string(data))
+
+	fmt.Println(sql)
 
 	return pgbox.ExecuteCommand(pgc, sql)
 }
 
-func GetUser(pgc *postgres.PostgresContainer, userID string) (*User, error) {
+func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 	sql := fmt.Sprintf(`
 		SELECT *  FROM users_table 
-			WHERE user_id=%s
+			WHERE user_id=%d
 	`, userID)
 
 	users, err := pgbox.ExecuteQueryAndCollectRows[User](pgc, sql)

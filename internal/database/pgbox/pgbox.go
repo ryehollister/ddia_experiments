@@ -3,6 +3,7 @@ package pgbox
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/jackc/pgx/v5"
@@ -36,13 +37,21 @@ func GetPostgresConnection(pgc *postgres.PostgresContainer) (*pgx.Conn, error) {
 	return conn, nil
 }
 
-func ExecuteCommand(pgc *postgres.PostgresContainer, sql string, arguments ...any) error {
+func ExecuteCommand(pgc *postgres.PostgresContainer, sql string, arguments ...any) (err error) {
 	ctx := context.Background()
 
 	conn, err := GetPostgresConnection(pgc)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %v", err)
 	}
+
+	defer func() {
+		closeErr := conn.Close(ctx)
+
+		if closeErr != nil {
+			err = errors.Join(err, fmt.Errorf("close connection: %w", closeErr))
+		}
+	}()
 
 	_, err = conn.Exec(ctx, sql, arguments...)
 	if err != nil {

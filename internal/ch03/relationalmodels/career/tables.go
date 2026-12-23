@@ -64,6 +64,7 @@ func CreateRegionsTable(pgc *postgres.PostgresContainer) error {
 			ADD CONSTRAINT fk_users_regions
 			FOREIGN KEY (region_id)
 			REFERENCES regions_table(id)
+		;
 	`
 
 	return pgbox.ExecuteCommand(pgc, cmd)
@@ -92,13 +93,15 @@ func CreateEducationTable(pgc *postgres.PostgresContainer) error {
 			id int PRIMARY KEY,
 			user_id int,
 			school_name varchar(255),
-			start int,
-			end int,
-			
+			start_year int,
+			end_year int
+		);
+
+		ALTER TABLE education_table
 			ADD CONSTRAINT fk_education_users
 			FOREIGN KEY (user_id)
 			REFERENCES users_table(user_id)
-		);
+		;
 	`
 
 	return pgbox.ExecuteCommand(pgc, cmd)
@@ -110,12 +113,14 @@ func CreateContactInfoTable(pgc *postgres.PostgresContainer) error {
 			id int PRIMARY KEY,
 			user_id int,
 			type varchar(255),
-			url varchar(255),
-			
+			url varchar(255)
+		);
+
+		ALTER TABLE contact_info_table
 			ADD CONSTRAINT fk_contact_info_users
 			FOREIGN KEY (user_id)
 			REFERENCES users_table(user_id)
-		);
+		;
 	`
 
 	return pgbox.ExecuteCommand(pgc, cmd)
