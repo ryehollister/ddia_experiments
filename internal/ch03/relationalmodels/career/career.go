@@ -152,8 +152,6 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 			WHERE user_id=$1
 	`
 
-	fmt.Println(sql)
-
 	users, err := pgbox.ExecuteQueryAndCollectRows[UserRow](pgc, sql, userID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
@@ -174,8 +172,6 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 			WHERE id=$1
 	`
 
-	fmt.Println(sql)
-
 	regions, err := pgbox.ExecuteQueryAndCollectRows[Region](pgc, sql, user.Region.ID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
@@ -192,14 +188,10 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 			WHERE user_id=$1
 	`
 
-	fmt.Println(sql)
-
 	positions, err := pgbox.ExecuteQueryAndCollectRows[Positions](pgc, sql, userID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
-
-	fmt.Println(positions)
 
 	if len(positions) == 0 {
 		return nil, fmt.Errorf("unexpected error - %v", err)
@@ -217,7 +209,6 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 		SELECT * FROM education_table 
 			WHERE user_id=$1
 	`
-	fmt.Println(sql)
 
 	educations, err := pgbox.ExecuteQueryAndCollectRows[Education](pgc, sql, userID)
 	if err != nil {
@@ -230,15 +221,13 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 
 	user.Education.UserID = userID
 	user.Education.SchoolName = educations[0].SchoolName
-	user.Education.EndYear = educations[0].StartYear
-	user.Education.StartYear = educations[0].EndYear
+	user.Education.StartYear = educations[0].StartYear
+	user.Education.EndYear = educations[0].EndYear
 
 	sql = `
 		SELECT * FROM contact_info_table 
 			WHERE user_id=$1
 	`
-
-	fmt.Println(sql)
 
 	contactInfos, err := pgbox.ExecuteQueryAndCollectRows[ContactInfo](pgc, sql, userID)
 	if err != nil {
@@ -252,8 +241,6 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 	user.ContactInfo.UserID = userID
 	user.ContactInfo.Type = contactInfos[0].Type
 	user.ContactInfo.URL = contactInfos[0].URL
-
-	fmt.Println(user)
 
 	return &user, nil
 }

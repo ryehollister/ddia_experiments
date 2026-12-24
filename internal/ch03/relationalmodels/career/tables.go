@@ -74,7 +74,7 @@ func CreateRegionsTable(pgc *postgres.PostgresContainer) error {
 func CreatePositionsTable(pgc *postgres.PostgresContainer) error {
 	cmd := `
 		CREATE TABLE positions_table (
-			user_id int PRIMARY KEY,
+			user_id int,
 			job_title varchar(255),
 			organization varchar(255),
 			

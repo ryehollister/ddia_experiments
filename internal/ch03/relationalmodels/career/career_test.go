@@ -2,7 +2,6 @@
 package career
 
 import (
-	"fmt"
 	"testing"
 
 	"ddia_experiments/internal/database/pgbox"
@@ -25,8 +24,6 @@ func TestCreateUserAndGetUser(t *testing.T) {
 
 	user := cg.User()
 
-	fmt.Println(user)
-
 	err = CreateUser(pgc, user)
 	if err != nil {
 		t.Fatalf("failed to create user - %v", err)
@@ -37,7 +34,7 @@ func TestCreateUserAndGetUser(t *testing.T) {
 		t.Fatalf("failed to fetch user - %v", err)
 	}
 
-	if diff := cmp.Diff(user, fetchedUser); diff != "" {
+	if diff := cmp.Diff(user, *fetchedUser); diff != "" {
 		t.Fatalf("user mismatched: (-want +got):\n%s", diff)
 	}
 }
