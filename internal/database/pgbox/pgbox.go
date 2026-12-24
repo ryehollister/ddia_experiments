@@ -26,12 +26,12 @@ func GetPostgresConnection(pgc *postgres.PostgresContainer) (*pgx.Conn, error) {
 
 	connString, err := pgc.ConnectionString(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("unexpected error - %v", err)
+		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
 
 	conn, err := pgx.Connect(ctx, connString)
 	if err != nil {
-		return nil, fmt.Errorf("unexpected error - %v", err)
+		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
 
 	return conn, nil
@@ -42,7 +42,7 @@ func ExecuteCommand(pgc *postgres.PostgresContainer, sql string, arguments ...an
 
 	conn, err := GetPostgresConnection(pgc)
 	if err != nil {
-		return fmt.Errorf("unexpected error - %v", err)
+		return fmt.Errorf("unexpected error - %w", err)
 	}
 
 	defer func() {
@@ -55,7 +55,7 @@ func ExecuteCommand(pgc *postgres.PostgresContainer, sql string, arguments ...an
 
 	_, err = conn.Exec(ctx, sql, arguments...)
 	if err != nil {
-		return fmt.Errorf("unexpected error - %v", err)
+		return fmt.Errorf("unexpected error - %w", err)
 	}
 
 	return nil
@@ -66,28 +66,49 @@ func ExecuteQuery(pgc *postgres.PostgresContainer, sql string, arguments ...any)
 
 	conn, err := GetPostgresConnection(pgc)
 	if err != nil {
-		return nil, fmt.Errorf("unexpected error - %v", err)
+		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
+
+	defer func() {
+		closeErr := conn.Close(ctx)
+
+		if closeErr != nil {
+			err = errors.Join(err, fmt.Errorf("close connection: %w", closeErr))
+		}
+	}()
 
 	rows, err := conn.Query(ctx, sql, arguments...)
 	if err != nil {
-		return nil, fmt.Errorf("unexpected error - %v", err)
+		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
 
 	return rows, nil
 }
 
 func ExecuteQueryAndCollectRows[T any](pgc *postgres.PostgresContainer, sql string, arguments ...any) ([]T, error) {
-	rows, err := ExecuteQuery(pgc, sql, arguments...)
+	ctx := context.Background()
+
+	conn, err := GetPostgresConnection(pgc)
 	if err != nil {
-		return nil, fmt.Errorf("unexpected error - %v", err)
+		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
 
-	defer rows.Close()
+	defer func() {
+		closeErr := conn.Close(ctx)
+
+		if closeErr != nil {
+			err = errors.Join(err, fmt.Errorf("close connection: %w", closeErr))
+		}
+	}()
+
+	rows, err := conn.Query(ctx, sql, arguments...)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %w", err)
+	}
 
 	entries, err := pgx.CollectRows(rows, pgx.RowToStructByName[T])
 	if err != nil {
-		return nil, fmt.Errorf("unexpected error - %v", err)
+		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
 
 	return entries, nil

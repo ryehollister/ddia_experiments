@@ -58,7 +58,8 @@ func CreateRegionsTable(pgc *postgres.PostgresContainer) error {
 		);
 
 		ALTER TABLE users_table
-			ADD COLUMN region_id int;
+			ADD COLUMN region_id int
+		;
 
 		ALTER TABLE users_table
 			ADD CONSTRAINT fk_users_regions
@@ -73,8 +74,7 @@ func CreateRegionsTable(pgc *postgres.PostgresContainer) error {
 func CreatePositionsTable(pgc *postgres.PostgresContainer) error {
 	cmd := `
 		CREATE TABLE positions_table (
-			id int PRIMARY KEY,
-			user_id int,
+			user_id int PRIMARY KEY,
 			job_title varchar(255),
 			organization varchar(255),
 			
@@ -90,8 +90,7 @@ func CreatePositionsTable(pgc *postgres.PostgresContainer) error {
 func CreateEducationTable(pgc *postgres.PostgresContainer) error {
 	cmd := `
 		CREATE TABLE education_table (
-			id int PRIMARY KEY,
-			user_id int,
+			user_id int PRIMARY KEY,
 			school_name varchar(255),
 			start_year int,
 			end_year int
@@ -110,8 +109,7 @@ func CreateEducationTable(pgc *postgres.PostgresContainer) error {
 func CreateContactInfoTable(pgc *postgres.PostgresContainer) error {
 	cmd := `
 		CREATE TABLE contact_info_table (
-			id int PRIMARY KEY,
-			user_id int,
+			user_id int PRIMARY KEY,
 			type varchar(255),
 			url varchar(255)
 		);
