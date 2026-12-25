@@ -71,10 +71,10 @@ func (cg *CareerGenerator) ContactInfo(userID int, opts ...func(*ContactInfo)) C
 	return c
 }
 
-func (cg *CareerGenerator) PositionsSlice(userID int, count int) []Positions {
-	p := make([]Positions, count)
+func (cg *CareerGenerator) PositionsSlice(userID int, count int) []Position {
+	p := make([]Position, count)
 	for i := range p {
-		p[i] = Positions{
+		p[i] = Position{
 			UserID:       userID,
 			JobTitle:     cg.fake.JobTitle(),
 			Organization: cg.fake.Company(),
