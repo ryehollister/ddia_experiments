@@ -27,3 +27,21 @@ func CreateEducation(pgc *postgres.PostgresContainer, userID int, e Education) e
 
 	return nil
 }
+
+func GetEducation(pgc *postgres.PostgresContainer, userID int) (*Education, error) {
+	sql := `
+		SELECT * FROM education_table
+			WHERE user_id=$1
+	`
+
+	education, err := pgbox.ExecuteQueryAndCollectRows[Education](pgc, sql, userID)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	if len(education) == 0 {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	return &education[0], nil
+}

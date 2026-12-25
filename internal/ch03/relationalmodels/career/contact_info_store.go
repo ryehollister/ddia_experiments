@@ -26,3 +26,21 @@ func CreateContactInfo(pgc *postgres.PostgresContainer, userID int, c ContactInf
 
 	return nil
 }
+
+func GetContactInfo(pgc *postgres.PostgresContainer, userID int) (*ContactInfo, error) {
+	sql := `
+		SELECT * FROM contact_info_table 
+			WHERE user_id=$1
+	`
+
+	contactInfos, err := pgbox.ExecuteQueryAndCollectRows[ContactInfo](pgc, sql, userID)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	if len(contactInfos) == 0 {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	return &contactInfos[0], nil
+}

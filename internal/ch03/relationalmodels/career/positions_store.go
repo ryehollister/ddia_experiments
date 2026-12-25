@@ -26,3 +26,17 @@ func CreatePosition(pgc *postgres.PostgresContainer, userID int, p Position) err
 
 	return nil
 }
+
+func GetPositions(pgc *postgres.PostgresContainer, userID int) (*[]Position, error) {
+	sql := `
+		SELECT * FROM positions_table
+			WHERE user_id=$1
+	`
+
+	positions, err := pgbox.ExecuteQueryAndCollectRows[Position](pgc, sql, userID)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	return &positions, nil
+}

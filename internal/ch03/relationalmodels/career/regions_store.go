@@ -25,3 +25,21 @@ func CreateRegion(pgc *postgres.PostgresContainer, region Region) error {
 
 	return nil
 }
+
+func GetRegion(pgc *postgres.PostgresContainer, id int) (*Region, error) {
+	sql := `
+		SELECT * FROM regions_table 
+			WHERE id=$1
+	`
+
+	regions, err := pgbox.ExecuteQueryAndCollectRows[Region](pgc, sql, id)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	if len(regions) == 0 {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	return &regions[0], nil
+}
