@@ -9,8 +9,8 @@ import (
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func CreateUser(pgc *postgres.PostgresContainer, user User) error {
-	err := CreateRegion(pgc, user.Region)
+func UpsertUser(pgc *postgres.PostgresContainer, user User) error {
+	err := UpsertRegion(pgc, user.Region)
 	if err != nil {
 		return fmt.Errorf("unexpected error %w", err)
 	}
@@ -25,28 +25,35 @@ func CreateUser(pgc *postgres.PostgresContainer, user User) error {
 			region_id
 		)
 		VALUES ($1, $2, $3, $4, $5, $6)
+		ON CONFLICT (user_id) DO UPDATE
+		SET
+			first_name = EXCLUDED.first_name,
+			last_name = EXCLUDED.last_name,
+			photo_url = EXCLUDED.photo_url,
+			headline = EXCLUDED.headline,
+			region_id = EXCLUDED.region_id;
 	`
 
 	err = pgbox.ExecuteCommand(pgc, sql, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.Region.ID)
 	if err != nil {
-		return fmt.Errorf("unexpected error %w", err)
+		return fmt.Errorf("failed to upsert user %w", err)
 	}
 
 	for _, p := range user.Positions {
-		err = CreatePosition(pgc, user.UserID, p)
+		err = UpsertPosition(pgc, user.UserID, p)
 		if err != nil {
-			return fmt.Errorf("unexpected error %w", err)
+			return fmt.Errorf("failed to upsert position %w", err)
 		}
 	}
 
-	err = CreateEducation(pgc, user.UserID, user.Education)
+	err = UpsertEducation(pgc, user.UserID, user.Education)
 	if err != nil {
-		return fmt.Errorf("unexpected error %w", err)
+		return fmt.Errorf("failed to upsert education %w", err)
 	}
 
-	err = CreateContactInfo(pgc, user.UserID, user.ContactInfo)
+	err = UpsertContactInfo(pgc, user.UserID, user.ContactInfo)
 	if err != nil {
-		return fmt.Errorf("unexpected error %w", err)
+		return fmt.Errorf("failed to upsert contact info %w", err)
 	}
 
 	return nil

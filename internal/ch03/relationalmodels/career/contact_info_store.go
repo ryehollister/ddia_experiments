@@ -9,7 +9,7 @@ import (
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func CreateContactInfo(pgc *postgres.PostgresContainer, userID int, c ContactInfo) error {
+func UpsertContactInfo(pgc *postgres.PostgresContainer, userID int, c ContactInfo) error {
 	sql := `
 		INSERT INTO contact_info_table (
 			user_id,
@@ -17,6 +17,10 @@ func CreateContactInfo(pgc *postgres.PostgresContainer, userID int, c ContactInf
 			url
 		)
 		VALUES ($1, $2, $3)
+		ON CONFLICT (user_id) DO UPDATE
+		SET
+			type = EXCLUDED.type,
+			url = EXCLUDED.url;
 	`
 
 	err := pgbox.ExecuteCommand(pgc, sql, userID, c.Type, c.URL)

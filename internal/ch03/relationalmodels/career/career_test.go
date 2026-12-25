@@ -9,7 +9,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-func TestCreateUserAndGetUser(t *testing.T) {
+func TestUpsertUserAndGetUser(t *testing.T) {
 	pgc, err := pgbox.InitPostgresContainer()
 	if err != nil {
 		t.Fatalf("failed to init postgres container - %v", err)
@@ -24,7 +24,7 @@ func TestCreateUserAndGetUser(t *testing.T) {
 
 	user := cg.User()
 
-	err = CreateUser(pgc, user)
+	err = UpsertUser(pgc, user)
 	if err != nil {
 		t.Fatalf("failed to create user - %v", err)
 	}

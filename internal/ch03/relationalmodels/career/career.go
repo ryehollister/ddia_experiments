@@ -28,6 +28,7 @@ type Region struct {
 }
 
 type Position struct {
+	ID           int    `db:"id" json:"id"`
 	UserID       int    `db:"user_id" json:"user_id"`
 	JobTitle     string `db:"job_title" json:"job_title"`
 	Organization string `db:"organization" json:"organization"`

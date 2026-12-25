@@ -9,17 +9,23 @@ import (
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func CreatePosition(pgc *postgres.PostgresContainer, userID int, p Position) error {
+func UpsertPosition(pgc *postgres.PostgresContainer, userID int, p Position) error {
 	sql := `
 		INSERT INTO positions_table (
 			user_id,
+			id,
 			job_title,
 			organization
 		)
-		VALUES ($1, $2, $3)
+		VALUES ($1, $2, $3, $4)
+		ON CONFLICT (id) DO UPDATE
+		SET
+			user_id = EXCLUDED.user_id,
+			job_title = EXCLUDED.job_title,
+			organization = EXCLUDED.organization;
 	`
 
-	err := pgbox.ExecuteCommand(pgc, sql, userID, p.JobTitle, p.Organization)
+	err := pgbox.ExecuteCommand(pgc, sql, userID, p.ID, p.JobTitle, p.Organization)
 	if err != nil {
 		return fmt.Errorf("unexpected error %w", err)
 	}

@@ -9,7 +9,7 @@ import (
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func CreateEducation(pgc *postgres.PostgresContainer, userID int, e Education) error {
+func UpsertEducation(pgc *postgres.PostgresContainer, userID int, e Education) error {
 	sql := `
 		INSERT INTO education_table (
 			user_id,
@@ -18,6 +18,11 @@ func CreateEducation(pgc *postgres.PostgresContainer, userID int, e Education) e
 			end_year
 		)
 		VALUES ($1, $2, $3, $4)
+		ON CONFLICT (user_id) DO UPDATE
+		SET
+			school_name = EXCLUDED.school_name,
+			start_year = EXCLUDED.start_year,
+			end_year = EXCLUDED.end_year;
 	`
 
 	err := pgbox.ExecuteCommand(pgc, sql, userID, e.SchoolName, e.StartYear, e.EndYear)

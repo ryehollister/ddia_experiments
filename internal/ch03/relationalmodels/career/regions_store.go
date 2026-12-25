@@ -9,13 +9,16 @@ import (
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func CreateRegion(pgc *postgres.PostgresContainer, region Region) error {
+func UpsertRegion(pgc *postgres.PostgresContainer, region Region) error {
 	sql := `
 		INSERT INTO regions_table (
 			id,
 			region_name
 		)
 		VALUES ($1, $2)
+		ON CONFLICT (id) DO UPDATE
+		SET
+			region_name = EXCLUDED.region_name;
 	`
 
 	err := pgbox.ExecuteCommand(pgc, sql, region.ID, region.RegionName)

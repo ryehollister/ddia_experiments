@@ -19,7 +19,7 @@ func NewCareerGenerator(seed uint64) *CareerGenerator {
 	}
 }
 
-func (cg *CareerGenerator) NextUserID() int {
+func (cg *CareerGenerator) NextID() int {
 	return int(cg.seq.Add(1))
 }
 
@@ -75,6 +75,7 @@ func (cg *CareerGenerator) PositionsSlice(userID int, count int) []Position {
 	p := make([]Position, count)
 	for i := range p {
 		p[i] = Position{
+			ID:           cg.NextID(),
 			UserID:       userID,
 			JobTitle:     cg.fake.JobTitle(),
 			Organization: cg.fake.Company(),
@@ -85,7 +86,7 @@ func (cg *CareerGenerator) PositionsSlice(userID int, count int) []Position {
 }
 
 func (cg *CareerGenerator) User(opts ...func(*User)) User {
-	userID := cg.NextUserID()
+	userID := cg.NextID()
 
 	u := User{
 		UserID:      userID,
