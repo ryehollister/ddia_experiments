@@ -75,7 +75,7 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 	}
 
 	if len(users) == 0 {
-		return nil, fmt.Errorf("unexpected error - %v", err)
+		return nil, nil
 	}
 
 	user.FirstName = users[0].FirstName
@@ -113,4 +113,33 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 	user.ContactInfo = *contactInfo
 
 	return &user, nil
+}
+
+func DeleteUser(pgc *postgres.PostgresContainer, userID int) error {
+	err := DeletePositions(pgc, userID)
+	if err != nil {
+		return fmt.Errorf("unexpected error - %w", err)
+	}
+
+	err = DeleteEducation(pgc, userID)
+	if err != nil {
+		return fmt.Errorf("unexpected error - %w", err)
+	}
+
+	err = DeleteContactInfo(pgc, userID)
+	if err != nil {
+		return fmt.Errorf("unexpected error - %w", err)
+	}
+
+	sql := `
+		DELETE FROM users_table 
+			WHERE user_id=$1
+	`
+
+	err = pgbox.ExecuteCommand(pgc, sql, userID)
+	if err != nil {
+		return fmt.Errorf("unexpected error - %w", err)
+	}
+
+	return nil
 }

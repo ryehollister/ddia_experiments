@@ -50,3 +50,17 @@ func GetEducation(pgc *postgres.PostgresContainer, userID int) (*Education, erro
 
 	return &education[0], nil
 }
+
+func DeleteEducation(pgc *postgres.PostgresContainer, userID int) error {
+	sql := `
+		DELETE FROM education_table 
+			WHERE user_id=$1
+	`
+
+	err := pgbox.ExecuteCommand(pgc, sql, userID)
+	if err != nil {
+		return fmt.Errorf("unexpected error - %w", err)
+	}
+
+	return nil
+}

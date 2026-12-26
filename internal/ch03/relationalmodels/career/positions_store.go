@@ -46,3 +46,17 @@ func GetPositions(pgc *postgres.PostgresContainer, userID int) (*[]Position, err
 
 	return &positions, nil
 }
+
+func DeletePositions(pgc *postgres.PostgresContainer, userID int) error {
+	sql := `
+		DELETE FROM positions_table 
+			WHERE user_id=$1
+	`
+
+	err := pgbox.ExecuteCommand(pgc, sql, userID)
+	if err != nil {
+		return fmt.Errorf("unexpected error - %w", err)
+	}
+
+	return nil
+}
