@@ -4,6 +4,7 @@ package ddbbox
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
@@ -18,8 +19,15 @@ func InitDynamoDBContainer(ctx context.Context) (*testcontainers.DynamoDBContain
 	return dynamoDBContainer, err
 }
 
-func GetDynamoDBClient(ctx context.Context, dynamboDBContainer *testcontainers.DynamoDBContainer) (*dynamodb.Client, error) {
-	endpoint, err := dynamboDBContainer.Endpoint(ctx, "")
+func CloseDynamoDBContainer(ddbc *testcontainers.DynamoDBContainer) error {
+	ctx := context.Background()
+	deadline := 10 * time.Second
+
+	return ddbc.Stop(ctx, &deadline)
+}
+
+func GetDynamoDBClient(ctx context.Context, ddbc *testcontainers.DynamoDBContainer) (*dynamodb.Client, error) {
+	endpoint, err := ddbc.Endpoint(ctx, "")
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
