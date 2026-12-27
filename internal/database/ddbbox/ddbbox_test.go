@@ -4,7 +4,7 @@ package ddbbox
 import "testing"
 
 func TestInitDynamoDBContainer(t *testing.T) {
-	dynamoDBontainer, err := InitDynamoDBContainer()
+	dynamoDBontainer, err := InitDynamoDBContainer(t.Context())
 	if err != nil {
 		t.Errorf("failed to init dynamodb container - %v", err)
 	}
@@ -15,12 +15,12 @@ func TestInitDynamoDBContainer(t *testing.T) {
 }
 
 func TestGetDynamoDBClient(t *testing.T) {
-	dynamoDBontainer, err := InitDynamoDBContainer()
+	dynamoDBontainer, err := InitDynamoDBContainer(t.Context())
 	if err != nil {
 		t.Errorf("failed to init dynamodb container - %v", err)
 	}
 
-	_, err = GetDynamoDBClient(dynamoDBontainer)
+	_, err = GetDynamoDBClient(t.Context(), dynamoDBontainer)
 	if err != nil {
 		t.Errorf("failed to get client - %v", err)
 	}

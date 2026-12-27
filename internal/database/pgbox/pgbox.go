@@ -5,14 +5,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func InitPostgresContainer() (*postgres.PostgresContainer, error) {
-	ctx := context.Background()
-
+func InitPostgresContainer(ctx context.Context) (*postgres.PostgresContainer, error) {
 	pgc, err := postgres.Run(ctx,
 		"postgres:latest",
 		postgres.BasicWaitStrategies(),
@@ -21,9 +20,14 @@ func InitPostgresContainer() (*postgres.PostgresContainer, error) {
 	return pgc, err
 }
 
-func GetPostgresConnection(pgc *postgres.PostgresContainer) (*pgx.Conn, error) {
+func StopPostgresContainer(pgc *postgres.PostgresContainer) error {
 	ctx := context.Background()
 
+	deadline := 30 * time.Second
+	return pgc.Stop(ctx, &deadline)
+}
+
+func GetPostgresConnection(ctx context.Context, pgc *postgres.PostgresContainer) (*pgx.Conn, error) {
 	connString, err := pgc.ConnectionString(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %w", err)
@@ -37,10 +41,8 @@ func GetPostgresConnection(pgc *postgres.PostgresContainer) (*pgx.Conn, error) {
 	return conn, nil
 }
 
-func ExecuteCommand(pgc *postgres.PostgresContainer, sql string, arguments ...any) (err error) {
-	ctx := context.Background()
-
-	conn, err := GetPostgresConnection(pgc)
+func ExecuteCommand(ctx context.Context, pgc *postgres.PostgresContainer, sql string, arguments ...any) (err error) {
+	conn, err := GetPostgresConnection(ctx, pgc)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}
@@ -61,10 +63,8 @@ func ExecuteCommand(pgc *postgres.PostgresContainer, sql string, arguments ...an
 	return nil
 }
 
-func ExecuteQuery(pgc *postgres.PostgresContainer, sql string, arguments ...any) (pgx.Rows, error) {
-	ctx := context.Background()
-
-	conn, err := GetPostgresConnection(pgc)
+func ExecuteQuery(ctx context.Context, pgc *postgres.PostgresContainer, sql string, arguments ...any) (pgx.Rows, error) {
+	conn, err := GetPostgresConnection(ctx, pgc)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
@@ -85,10 +85,8 @@ func ExecuteQuery(pgc *postgres.PostgresContainer, sql string, arguments ...any)
 	return rows, nil
 }
 
-func ExecuteQueryAndCollectRows[T any](pgc *postgres.PostgresContainer, sql string, arguments ...any) ([]T, error) {
-	ctx := context.Background()
-
-	conn, err := GetPostgresConnection(pgc)
+func ExecuteQueryAndCollectRows[T any](ctx context.Context, pgc *postgres.PostgresContainer, sql string, arguments ...any) ([]T, error) {
+	conn, err := GetPostgresConnection(ctx, pgc)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %w", err)
 	}

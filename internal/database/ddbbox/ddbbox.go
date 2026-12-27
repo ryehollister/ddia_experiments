@@ -10,9 +10,7 @@ import (
 	testcontainers "github.com/testcontainers/testcontainers-go/modules/dynamodb"
 )
 
-func InitDynamoDBContainer() (*testcontainers.DynamoDBContainer, error) {
-	ctx := context.Background()
-
+func InitDynamoDBContainer(ctx context.Context) (*testcontainers.DynamoDBContainer, error) {
 	dynamoDBContainer, err := testcontainers.Run(ctx,
 		"amazon/dynamodb-local:latest",
 	)
@@ -20,9 +18,7 @@ func InitDynamoDBContainer() (*testcontainers.DynamoDBContainer, error) {
 	return dynamoDBContainer, err
 }
 
-func GetDynamoDBClient(dynamboDBContainer *testcontainers.DynamoDBContainer) (*dynamodb.Client, error) {
-	ctx := context.Background()
-
+func GetDynamoDBClient(ctx context.Context, dynamboDBContainer *testcontainers.DynamoDBContainer) (*dynamodb.Client, error) {
 	endpoint, err := dynamboDBContainer.Endpoint(ctx, "")
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
