@@ -11,22 +11,19 @@ import (
 	testcontainers "github.com/testcontainers/testcontainers-go/modules/dynamodb"
 )
 
-func InitDynamoDBContainer(ctx context.Context) (*testcontainers.DynamoDBContainer, error) {
-	dynamoDBContainer, err := testcontainers.Run(ctx,
+type DdbBox struct {
+	container *testcontainers.DynamoDBContainer
+	client    *dynamodb.Client
+}
+
+func InitDdbBox(ctx context.Context) (*DdbBox, error) {
+	ddbc, err := testcontainers.Run(ctx,
 		"amazon/dynamodb-local:latest",
 	)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
 
-	return dynamoDBContainer, err
-}
-
-func CloseDynamoDBContainer(ddbc *testcontainers.DynamoDBContainer) error {
-	ctx := context.Background()
-	deadline := 10 * time.Second
-
-	return ddbc.Stop(ctx, &deadline)
-}
-
-func GetDynamoDBClient(ctx context.Context, ddbc *testcontainers.DynamoDBContainer) (*dynamodb.Client, error) {
 	endpoint, err := ddbc.Endpoint(ctx, "")
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
@@ -37,9 +34,21 @@ func GetDynamoDBClient(ctx context.Context, ddbc *testcontainers.DynamoDBContain
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
 
-	dbClient := dynamodb.NewFromConfig(cfg, func(o *dynamodb.Options) {
+	client := dynamodb.NewFromConfig(cfg, func(o *dynamodb.Options) {
 		o.BaseEndpoint = &endpoint
 	})
 
-	return dbClient, nil
+	ddbb := DdbBox{
+		container: ddbc,
+		client:    client,
+	}
+
+	return &ddbb, nil
+}
+
+func (ddbb *DdbBox) Stop() error {
+	ctx := context.Background()
+	deadline := 10 * time.Second
+
+	return ddbb.container.Stop(ctx, &deadline)
 }

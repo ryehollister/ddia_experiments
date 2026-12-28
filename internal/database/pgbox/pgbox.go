@@ -20,6 +20,9 @@ func InitPgBox(ctx context.Context) (*PgBox, error) {
 		"postgres:latest",
 		postgres.BasicWaitStrategies(),
 	)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %w", err)
+	}
 
 	connString, err := pgc.ConnectionString(ctx)
 	if err != nil {
