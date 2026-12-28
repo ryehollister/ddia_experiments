@@ -4,9 +4,11 @@ package career
 import (
 	"context"
 
-	testcontainers "github.com/testcontainers/testcontainers-go/modules/dynamodb"
+	"ddia_experiments/internal/database/ddbbox"
 )
 
-func CreateTable(ctx context.Context, ddbc *testcontainers.DynamoDBContainer) error {
+func CreateTable(ctx context.Context, ddbb *ddbbox.DdbBox) error {
+	ddbb.Client.CreateTable(ctx)
+
 	return nil
 }

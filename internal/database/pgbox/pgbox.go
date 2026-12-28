@@ -11,8 +11,8 @@ import (
 )
 
 type PgBox struct {
-	container *postgres.PostgresContainer
-	conn      *pgx.Conn
+	Container *postgres.PostgresContainer
+	Conn      *pgx.Conn
 }
 
 func InitPgBox(ctx context.Context) (*PgBox, error) {
@@ -35,8 +35,8 @@ func InitPgBox(ctx context.Context) (*PgBox, error) {
 	}
 
 	pgb := PgBox{
-		container: pgc,
-		conn:      conn,
+		Container: pgc,
+		Conn:      conn,
 	}
 
 	return &pgb, err
@@ -46,11 +46,11 @@ func (pgb *PgBox) Stop() error {
 	ctx := context.Background()
 
 	deadline := 30 * time.Second
-	return pgb.container.Stop(ctx, &deadline)
+	return pgb.Container.Stop(ctx, &deadline)
 }
 
 func (pgb *PgBox) ExecuteCommand(ctx context.Context, sql string, arguments ...any) (err error) {
-	_, err = pgb.conn.Exec(ctx, sql, arguments...)
+	_, err = pgb.Conn.Exec(ctx, sql, arguments...)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}
@@ -59,7 +59,7 @@ func (pgb *PgBox) ExecuteCommand(ctx context.Context, sql string, arguments ...a
 }
 
 func (pgb *PgBox) ExecuteQuery(ctx context.Context, sql string, arguments ...any) (pgx.Rows, error) {
-	rows, err := pgb.conn.Query(ctx, sql, arguments...)
+	rows, err := pgb.Conn.Query(ctx, sql, arguments...)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
@@ -68,7 +68,7 @@ func (pgb *PgBox) ExecuteQuery(ctx context.Context, sql string, arguments ...any
 }
 
 func ExecuteQueryAndCollectRows[T any](ctx context.Context, pgb *PgBox, sql string, arguments ...any) ([]T, error) {
-	rows, err := pgb.conn.Query(ctx, sql, arguments...)
+	rows, err := pgb.Conn.Query(ctx, sql, arguments...)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %w", err)
 	}

@@ -12,8 +12,8 @@ import (
 )
 
 type DdbBox struct {
-	container *testcontainers.DynamoDBContainer
-	client    *dynamodb.Client
+	Container *testcontainers.DynamoDBContainer
+	Client    *dynamodb.Client
 }
 
 func InitDdbBox(ctx context.Context) (*DdbBox, error) {
@@ -39,8 +39,8 @@ func InitDdbBox(ctx context.Context) (*DdbBox, error) {
 	})
 
 	ddbb := DdbBox{
-		container: ddbc,
-		client:    client,
+		Container: ddbc,
+		Client:    client,
 	}
 
 	return &ddbb, nil
@@ -50,5 +50,5 @@ func (ddbb *DdbBox) Stop() error {
 	ctx := context.Background()
 	deadline := 10 * time.Second
 
-	return ddbb.container.Stop(ctx, &deadline)
+	return ddbb.Container.Stop(ctx, &deadline)
 }
