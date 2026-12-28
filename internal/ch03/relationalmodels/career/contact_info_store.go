@@ -6,11 +6,9 @@ import (
 	"fmt"
 
 	"ddia_experiments/internal/database/pgbox"
-
-	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func UpsertContactInfo(ctx context.Context, pgc *postgres.PostgresContainer, userID int, c ContactInfo) error {
+func UpsertContactInfo(ctx context.Context, pgb *pgbox.PgBox, userID int, c ContactInfo) error {
 	sql := `
 		INSERT INTO contact_info_table (
 			user_id,
@@ -24,7 +22,7 @@ func UpsertContactInfo(ctx context.Context, pgc *postgres.PostgresContainer, use
 			url = EXCLUDED.url;
 	`
 
-	err := pgbox.ExecuteCommand(ctx, pgc, sql, userID, c.Type, c.URL)
+	err := pgb.ExecuteCommand(ctx, sql, userID, c.Type, c.URL)
 	if err != nil {
 		return fmt.Errorf("unexpected error %w", err)
 	}
@@ -32,13 +30,13 @@ func UpsertContactInfo(ctx context.Context, pgc *postgres.PostgresContainer, use
 	return nil
 }
 
-func GetContactInfo(ctx context.Context, pgc *postgres.PostgresContainer, userID int) (*ContactInfo, error) {
+func GetContactInfo(ctx context.Context, pgb *pgbox.PgBox, userID int) (*ContactInfo, error) {
 	sql := `
 		SELECT * FROM contact_info_table 
 			WHERE user_id=$1
 	`
 
-	contactInfos, err := pgbox.ExecuteQueryAndCollectRows[ContactInfo](ctx, pgc, sql, userID)
+	contactInfos, err := pgbox.ExecuteQueryAndCollectRows[ContactInfo](ctx, pgb, sql, userID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
@@ -50,13 +48,13 @@ func GetContactInfo(ctx context.Context, pgc *postgres.PostgresContainer, userID
 	return &contactInfos[0], nil
 }
 
-func DeleteContactInfo(ctx context.Context, pgc *postgres.PostgresContainer, userID int) error {
+func DeleteContactInfo(ctx context.Context, pgb *pgbox.PgBox, userID int) error {
 	sql := `
 		DELETE FROM contact_info_table 
 			WHERE user_id=$1
 	`
 
-	err := pgbox.ExecuteCommand(ctx, pgc, sql, userID)
+	err := pgb.ExecuteCommand(ctx, sql, userID)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}

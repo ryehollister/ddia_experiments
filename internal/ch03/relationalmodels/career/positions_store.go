@@ -6,11 +6,9 @@ import (
 	"fmt"
 
 	"ddia_experiments/internal/database/pgbox"
-
-	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func UpsertPosition(ctx context.Context, pgc *postgres.PostgresContainer, userID int, p Position) error {
+func UpsertPosition(ctx context.Context, pgb *pgbox.PgBox, userID int, p Position) error {
 	sql := `
 		INSERT INTO positions_table (
 			user_id,
@@ -26,7 +24,7 @@ func UpsertPosition(ctx context.Context, pgc *postgres.PostgresContainer, userID
 			organization = EXCLUDED.organization;
 	`
 
-	err := pgbox.ExecuteCommand(ctx, pgc, sql, userID, p.ID, p.JobTitle, p.Organization)
+	err := pgb.ExecuteCommand(ctx, sql, userID, p.ID, p.JobTitle, p.Organization)
 	if err != nil {
 		return fmt.Errorf("unexpected error %w", err)
 	}
@@ -34,13 +32,13 @@ func UpsertPosition(ctx context.Context, pgc *postgres.PostgresContainer, userID
 	return nil
 }
 
-func GetPositions(ctx context.Context, pgc *postgres.PostgresContainer, userID int) (*[]Position, error) {
+func GetPositions(ctx context.Context, pgb *pgbox.PgBox, userID int) (*[]Position, error) {
 	sql := `
 		SELECT * FROM positions_table
 			WHERE user_id=$1
 	`
 
-	positions, err := pgbox.ExecuteQueryAndCollectRows[Position](ctx, pgc, sql, userID)
+	positions, err := pgbox.ExecuteQueryAndCollectRows[Position](ctx, pgb, sql, userID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
@@ -48,13 +46,13 @@ func GetPositions(ctx context.Context, pgc *postgres.PostgresContainer, userID i
 	return &positions, nil
 }
 
-func DeletePositions(ctx context.Context, pgc *postgres.PostgresContainer, userID int) error {
+func DeletePositions(ctx context.Context, pgb *pgbox.PgBox, userID int) error {
 	sql := `
 		DELETE FROM positions_table 
 			WHERE user_id=$1
 	`
 
-	err := pgbox.ExecuteCommand(ctx, pgc, sql, userID)
+	err := pgb.ExecuteCommand(ctx, sql, userID)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}

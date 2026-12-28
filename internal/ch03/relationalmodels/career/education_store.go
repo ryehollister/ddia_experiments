@@ -6,11 +6,9 @@ import (
 	"fmt"
 
 	"ddia_experiments/internal/database/pgbox"
-
-	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func UpsertEducation(ctx context.Context, pgc *postgres.PostgresContainer, userID int, e Education) error {
+func UpsertEducation(ctx context.Context, pgb *pgbox.PgBox, userID int, e Education) error {
 	sql := `
 		INSERT INTO education_table (
 			user_id,
@@ -26,7 +24,7 @@ func UpsertEducation(ctx context.Context, pgc *postgres.PostgresContainer, userI
 			end_year = EXCLUDED.end_year;
 	`
 
-	err := pgbox.ExecuteCommand(ctx, pgc, sql, userID, e.SchoolName, e.StartYear, e.EndYear)
+	err := pgb.ExecuteCommand(ctx, sql, userID, e.SchoolName, e.StartYear, e.EndYear)
 	if err != nil {
 		return fmt.Errorf("unexpected error %w", err)
 	}
@@ -34,13 +32,13 @@ func UpsertEducation(ctx context.Context, pgc *postgres.PostgresContainer, userI
 	return nil
 }
 
-func GetEducation(ctx context.Context, pgc *postgres.PostgresContainer, userID int) (*Education, error) {
+func GetEducation(ctx context.Context, pgb *pgbox.PgBox, userID int) (*Education, error) {
 	sql := `
 		SELECT * FROM education_table
 			WHERE user_id=$1
 	`
 
-	education, err := pgbox.ExecuteQueryAndCollectRows[Education](ctx, pgc, sql, userID)
+	education, err := pgbox.ExecuteQueryAndCollectRows[Education](ctx, pgb, sql, userID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
@@ -52,13 +50,13 @@ func GetEducation(ctx context.Context, pgc *postgres.PostgresContainer, userID i
 	return &education[0], nil
 }
 
-func DeleteEducation(ctx context.Context, pgc *postgres.PostgresContainer, userID int) error {
+func DeleteEducation(ctx context.Context, pgb *pgbox.PgBox, userID int) error {
 	sql := `
 		DELETE FROM education_table 
 			WHERE user_id=$1
 	`
 
-	err := pgbox.ExecuteCommand(ctx, pgc, sql, userID)
+	err := pgb.ExecuteCommand(ctx, sql, userID)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}

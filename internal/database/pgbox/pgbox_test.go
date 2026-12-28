@@ -5,58 +5,58 @@ import (
 	"testing"
 )
 
-func TestInitPostgresContainer(t *testing.T) {
-	pgc, err := InitPostgresContainer(t.Context())
+func TestInitPgbox(t *testing.T) {
+	pgb, err := InitPgBox(t.Context())
 	if err != nil {
-		t.Errorf("failed to init postgres container - %v", err)
+		t.Fatalf("failed to init postgres container - %v", err)
 	}
 
 	t.Cleanup(func() {
-		err := StopPostgresContainer(pgc)
+		err := pgb.Stop()
 		if err != nil {
 			t.Fatalf("failed to cleanup container - %v", err)
 		}
 	})
 
-	if !pgc.IsRunning() {
-		t.Errorf("failed to start postgres container")
+	if !pgb.container.IsRunning() {
+		t.Fatalf("failed to start postgres container")
 	}
 }
 
 func TestExecuteCommand(t *testing.T) {
-	pgc, err := InitPostgresContainer(t.Context())
+	pgb, err := InitPgBox(t.Context())
 	if err != nil {
-		t.Errorf("failed to init postgres container - %v", err)
+		t.Fatalf("failed to init postgres container - %v", err)
 	}
 
 	t.Cleanup(func() {
-		err := StopPostgresContainer(pgc)
+		err := pgb.Stop()
 		if err != nil {
 			t.Fatalf("failed to cleanup container - %v", err)
 		}
 	})
 
-	err = ExecuteCommand(t.Context(), pgc, "SELECT 1")
+	err = pgb.ExecuteCommand(t.Context(), "SELECT 1")
 	if err != nil {
-		t.Errorf("failed to execute command - %v", err)
+		t.Fatalf("failed to execute command - %v", err)
 	}
 }
 
 func TestExecuteQuery(t *testing.T) {
-	pgc, err := InitPostgresContainer(t.Context())
+	pgb, err := InitPgBox(t.Context())
 	if err != nil {
-		t.Errorf("failed to init postgres container - %v", err)
+		t.Fatalf("failed to init postgres container - %v", err)
 	}
 
 	t.Cleanup(func() {
-		err := StopPostgresContainer(pgc)
+		err := pgb.Stop()
 		if err != nil {
 			t.Fatalf("failed to cleanup container - %v", err)
 		}
 	})
 
-	_, err = ExecuteQuery(t.Context(), pgc, "SELECT 1")
+	_, err = pgb.ExecuteQuery(t.Context(), "SELECT 1")
 	if err != nil {
-		t.Errorf("failed to execute command - %v", err)
+		t.Fatalf("failed to execute command - %v", err)
 	}
 }

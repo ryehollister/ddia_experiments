@@ -8,19 +8,19 @@ import (
 )
 
 func TestUsersTable(t *testing.T) {
-	pgc, err := pgbox.InitPostgresContainer(t.Context())
+	pgb, err := pgbox.InitPgBox(t.Context())
 	if err != nil {
 		t.Fatalf("unexpected error - %v", err)
 	}
 
 	t.Cleanup(func() {
-		err := pgbox.StopPostgresContainer(pgc)
+		err := pgb.Stop()
 		if err != nil {
 			t.Fatalf("failed to cleanup container - %v", err)
 		}
 	})
 
-	err = CreateTables(t.Context(), pgc)
+	err = CreateTables(t.Context(), pgb)
 	if err != nil {
 		t.Fatalf("unexpected error - %v", err)
 	}

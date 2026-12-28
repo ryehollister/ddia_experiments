@@ -11,19 +11,19 @@ import (
 )
 
 func TestUpsertUserAndGetUser(t *testing.T) {
-	pgc, err := pgbox.InitPostgresContainer(t.Context())
+	pgb, err := pgbox.InitPgBox(t.Context())
 	if err != nil {
 		t.Fatalf("failed to init postgres container - %v", err)
 	}
 
 	t.Cleanup(func() {
-		err := pgbox.StopPostgresContainer(pgc)
+		err := pgb.Stop()
 		if err != nil {
 			t.Fatalf("failed to cleanup container - %v", err)
 		}
 	})
 
-	err = CreateTables(t.Context(), pgc)
+	err = CreateTables(t.Context(), pgb)
 	if err != nil {
 		t.Fatalf("failed to create tables - %v", err)
 	}
@@ -32,12 +32,12 @@ func TestUpsertUserAndGetUser(t *testing.T) {
 
 	user := cg.User()
 
-	err = UpsertUser(t.Context(), pgc, user)
+	err = UpsertUser(t.Context(), pgb, user)
 	if err != nil {
 		t.Fatalf("failed to create user - %v", err)
 	}
 
-	fetchedUser, err := GetUser(t.Context(), pgc, user.UserID)
+	fetchedUser, err := GetUser(t.Context(), pgb, user.UserID)
 	if err != nil {
 		t.Fatalf("failed to fetch user - %v", err)
 	}
@@ -48,7 +48,7 @@ func TestUpsertUserAndGetUser(t *testing.T) {
 
 	r := cg.Region()
 
-	err = UpsertRegion(t.Context(), pgc, r)
+	err = UpsertRegion(t.Context(), pgb, r)
 	if err != nil {
 		t.Fatalf("failed to insert region - %v", err)
 	}
@@ -59,12 +59,12 @@ func TestUpsertUserAndGetUser(t *testing.T) {
 	user.Region = r
 	user.Positions[0].JobTitle = fmt.Sprintf("Senior %s", user.Positions[0].JobTitle)
 
-	err = UpsertUser(t.Context(), pgc, user)
+	err = UpsertUser(t.Context(), pgb, user)
 	if err != nil {
 		t.Fatalf("failed to create user - %v", err)
 	}
 
-	fetchedUser, err = GetUser(t.Context(), pgc, user.UserID)
+	fetchedUser, err = GetUser(t.Context(), pgb, user.UserID)
 	if err != nil {
 		t.Fatalf("failed to fetch user - %v", err)
 	}
@@ -75,19 +75,19 @@ func TestUpsertUserAndGetUser(t *testing.T) {
 }
 
 func TestDeleteUser(t *testing.T) {
-	pgc, err := pgbox.InitPostgresContainer(t.Context())
+	pgb, err := pgbox.InitPgBox(t.Context())
 	if err != nil {
 		t.Fatalf("failed to init postgres container - %v", err)
 	}
 
 	t.Cleanup(func() {
-		err := pgbox.StopPostgresContainer(pgc)
+		err := pgb.Stop()
 		if err != nil {
 			t.Fatalf("failed to cleanup container - %v", err)
 		}
 	})
 
-	err = CreateTables(t.Context(), pgc)
+	err = CreateTables(t.Context(), pgb)
 	if err != nil {
 		t.Fatalf("failed to create tables - %v", err)
 	}
@@ -96,17 +96,17 @@ func TestDeleteUser(t *testing.T) {
 
 	user := cg.User()
 
-	err = UpsertUser(t.Context(), pgc, user)
+	err = UpsertUser(t.Context(), pgb, user)
 	if err != nil {
 		t.Fatalf("failed to create user - %v", err)
 	}
 
-	err = DeleteUser(t.Context(), pgc, user.UserID)
+	err = DeleteUser(t.Context(), pgb, user.UserID)
 	if err != nil {
 		t.Fatalf("failed to delete user - %v", err)
 	}
 
-	fetchedUser, err := GetUser(t.Context(), pgc, user.UserID)
+	fetchedUser, err := GetUser(t.Context(), pgb, user.UserID)
 	if err != nil {
 		t.Fatalf("failed to fetch user - %v", err)
 	}
