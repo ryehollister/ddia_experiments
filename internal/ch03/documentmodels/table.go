@@ -5,10 +5,36 @@ import (
 	"context"
 
 	"ddia_experiments/internal/database/ddbbox"
+
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb/types"
+)
+
+const (
+	TableName  = "user_table"
+	primaryKey = "userID"
 )
 
 func CreateTable(ctx context.Context, ddbb *ddbbox.DdbBox) error {
-	ddbb.Client.CreateTable(ctx)
+	_, err := ddbb.Client.CreateTable(ctx,
+		&dynamodb.CreateTableInput{
+			TableName:   aws.String(TableName),
+			BillingMode: types.BillingModePayPerRequest,
+			AttributeDefinitions: []types.AttributeDefinition{
+				{
+					AttributeName: aws.String(primaryKey),
+					AttributeType: types.ScalarAttributeTypeS,
+				},
+			},
+			KeySchema: []types.KeySchemaElement{
+				{
+					AttributeName: aws.String(primaryKey),
+					KeyType:       types.KeyTypeHash,
+				},
+			},
+		},
+	)
 
-	return nil
+	return err
 }

@@ -18,7 +18,7 @@ func TestInitPgbox(t *testing.T) {
 		}
 	})
 
-	if !pgb.container.IsRunning() {
+	if !pgb.Container.IsRunning() {
 		t.Fatalf("failed to start postgres container")
 	}
 }

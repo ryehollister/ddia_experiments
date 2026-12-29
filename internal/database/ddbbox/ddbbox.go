@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	testcontainers "github.com/testcontainers/testcontainers-go/modules/dynamodb"
 )
@@ -24,12 +25,15 @@ func InitDdbBox(ctx context.Context) (*DdbBox, error) {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
 
-	endpoint, err := ddbc.Endpoint(ctx, "")
+	endpoint, err := ddbc.Endpoint(ctx, "http")
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
 
-	cfg, err := config.LoadDefaultConfig(ctx)
+	cfg, err := config.LoadDefaultConfig(ctx,
+		config.WithRegion("test-region"),
+		config.WithCredentialsProvider(credentials.NewStaticCredentialsProvider("test", "test", "")),
+	)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}

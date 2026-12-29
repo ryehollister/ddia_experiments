@@ -9,7 +9,7 @@ func TestInitDdbBox(t *testing.T) {
 		t.Errorf("failed to init dynamodb container - %v", err)
 	}
 
-	if !ddbb.container.IsRunning() {
+	if !ddbb.Container.IsRunning() {
 		t.Errorf("failed to start dynamodb container")
 	}
 }
