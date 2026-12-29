@@ -2,14 +2,13 @@
 package career
 
 import (
+	"context"
 	"fmt"
 
 	"ddia_experiments/internal/database/pgbox"
-
-	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func UpsertRegion(pgc *postgres.PostgresContainer, region Region) error {
+func UpsertRegion(ctx context.Context, pgb *pgbox.PgBox, region Region) error {
 	sql := `
 		INSERT INTO regions_table (
 			id,
@@ -21,7 +20,7 @@ func UpsertRegion(pgc *postgres.PostgresContainer, region Region) error {
 			region_name = EXCLUDED.region_name;
 	`
 
-	err := pgbox.ExecuteCommand(pgc, sql, region.ID, region.RegionName)
+	err := pgb.ExecuteCommand(ctx, sql, region.ID, region.RegionName)
 	if err != nil {
 		return fmt.Errorf("unexpected error %w", err)
 	}
@@ -29,13 +28,13 @@ func UpsertRegion(pgc *postgres.PostgresContainer, region Region) error {
 	return nil
 }
 
-func GetRegion(pgc *postgres.PostgresContainer, id int) (*Region, error) {
+func GetRegion(ctx context.Context, pgb *pgbox.PgBox, id int) (*Region, error) {
 	sql := `
 		SELECT * FROM regions_table 
 			WHERE id=$1
 	`
 
-	regions, err := pgbox.ExecuteQueryAndCollectRows[Region](pgc, sql, id)
+	regions, err := pgbox.ExecuteQueryAndCollectRows[Region](ctx, pgb, sql, id)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}

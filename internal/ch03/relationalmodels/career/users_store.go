@@ -2,15 +2,14 @@
 package career
 
 import (
+	"context"
 	"fmt"
 
 	"ddia_experiments/internal/database/pgbox"
-
-	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func UpsertUser(pgc *postgres.PostgresContainer, user User) error {
-	err := UpsertRegion(pgc, user.Region)
+func UpsertUser(ctx context.Context, pgb *pgbox.PgBox, user User) error {
+	err := UpsertRegion(ctx, pgb, user.Region)
 	if err != nil {
 		return fmt.Errorf("unexpected error %w", err)
 	}
@@ -34,24 +33,24 @@ func UpsertUser(pgc *postgres.PostgresContainer, user User) error {
 			region_id = EXCLUDED.region_id;
 	`
 
-	err = pgbox.ExecuteCommand(pgc, sql, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.Region.ID)
+	err = pgb.ExecuteCommand(ctx, sql, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.Region.ID)
 	if err != nil {
 		return fmt.Errorf("failed to upsert user %w", err)
 	}
 
 	for _, p := range user.Positions {
-		err = UpsertPosition(pgc, user.UserID, p)
+		err = UpsertPosition(ctx, pgb, user.UserID, p)
 		if err != nil {
 			return fmt.Errorf("failed to upsert position %w", err)
 		}
 	}
 
-	err = UpsertEducation(pgc, user.UserID, user.Education)
+	err = UpsertEducation(ctx, pgb, user.UserID, user.Education)
 	if err != nil {
 		return fmt.Errorf("failed to upsert education %w", err)
 	}
 
-	err = UpsertContactInfo(pgc, user.UserID, user.ContactInfo)
+	err = UpsertContactInfo(ctx, pgb, user.UserID, user.ContactInfo)
 	if err != nil {
 		return fmt.Errorf("failed to upsert contact info %w", err)
 	}
@@ -59,7 +58,7 @@ func UpsertUser(pgc *postgres.PostgresContainer, user User) error {
 	return nil
 }
 
-func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
+func GetUser(ctx context.Context, pgb *pgbox.PgBox, userID int) (*User, error) {
 	user := User{
 		UserID: userID,
 	}
@@ -69,7 +68,7 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 			WHERE user_id=$1
 	`
 
-	users, err := pgbox.ExecuteQueryAndCollectRows[UserRow](pgc, sql, userID)
+	users, err := pgbox.ExecuteQueryAndCollectRows[UserRow](ctx, pgb, sql, userID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
@@ -84,28 +83,28 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 	user.Headline = users[0].Headline
 	user.Region.ID = users[0].RegionID
 
-	region, err := GetRegion(pgc, user.Region.ID)
+	region, err := GetRegion(ctx, pgb, user.Region.ID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
 
 	user.Region = *region
 
-	positions, err := GetPositions(pgc, userID)
+	positions, err := GetPositions(ctx, pgb, userID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
 
 	user.Positions = *positions
 
-	education, err := GetEducation(pgc, userID)
+	education, err := GetEducation(ctx, pgb, userID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
 
 	user.Education = *education
 
-	contactInfo, err := GetContactInfo(pgc, userID)
+	contactInfo, err := GetContactInfo(ctx, pgb, userID)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
@@ -115,18 +114,18 @@ func GetUser(pgc *postgres.PostgresContainer, userID int) (*User, error) {
 	return &user, nil
 }
 
-func DeleteUser(pgc *postgres.PostgresContainer, userID int) error {
-	err := DeletePositions(pgc, userID)
+func DeleteUser(ctx context.Context, pgb *pgbox.PgBox, userID int) error {
+	err := DeletePositions(ctx, pgb, userID)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}
 
-	err = DeleteEducation(pgc, userID)
+	err = DeleteEducation(ctx, pgb, userID)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}
 
-	err = DeleteContactInfo(pgc, userID)
+	err = DeleteContactInfo(ctx, pgb, userID)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}
@@ -136,7 +135,7 @@ func DeleteUser(pgc *postgres.PostgresContainer, userID int) error {
 			WHERE user_id=$1
 	`
 
-	err = pgbox.ExecuteCommand(pgc, sql, userID)
+	err = pgb.ExecuteCommand(ctx, sql, userID)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}

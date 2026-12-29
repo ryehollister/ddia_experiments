@@ -3,26 +3,26 @@ package pgbox
 
 import (
 	"context"
-	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 )
 
-func InitPostgresContainer() (*postgres.PostgresContainer, error) {
-	ctx := context.Background()
+type PgBox struct {
+	Container *postgres.PostgresContainer
+	Conn      *pgx.Conn
+}
 
+func InitPgBox(ctx context.Context) (*PgBox, error) {
 	pgc, err := postgres.Run(ctx,
 		"postgres:latest",
 		postgres.BasicWaitStrategies(),
 	)
-
-	return pgc, err
-}
-
-func GetPostgresConnection(pgc *postgres.PostgresContainer) (*pgx.Conn, error) {
-	ctx := context.Background()
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %w", err)
+	}
 
 	connString, err := pgc.ConnectionString(ctx)
 	if err != nil {
@@ -34,26 +34,23 @@ func GetPostgresConnection(pgc *postgres.PostgresContainer) (*pgx.Conn, error) {
 		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
 
-	return conn, nil
-}
-
-func ExecuteCommand(pgc *postgres.PostgresContainer, sql string, arguments ...any) (err error) {
-	ctx := context.Background()
-
-	conn, err := GetPostgresConnection(pgc)
-	if err != nil {
-		return fmt.Errorf("unexpected error - %w", err)
+	pgb := PgBox{
+		Container: pgc,
+		Conn:      conn,
 	}
 
-	defer func() {
-		closeErr := conn.Close(ctx)
+	return &pgb, err
+}
 
-		if closeErr != nil {
-			err = errors.Join(err, fmt.Errorf("close connection: %w", closeErr))
-		}
-	}()
+func (pgb *PgBox) Stop() error {
+	ctx := context.Background()
 
-	_, err = conn.Exec(ctx, sql, arguments...)
+	deadline := 30 * time.Second
+	return pgb.Container.Stop(ctx, &deadline)
+}
+
+func (pgb *PgBox) ExecuteCommand(ctx context.Context, sql string, arguments ...any) (err error) {
+	_, err = pgb.Conn.Exec(ctx, sql, arguments...)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}
@@ -61,23 +58,8 @@ func ExecuteCommand(pgc *postgres.PostgresContainer, sql string, arguments ...an
 	return nil
 }
 
-func ExecuteQuery(pgc *postgres.PostgresContainer, sql string, arguments ...any) (pgx.Rows, error) {
-	ctx := context.Background()
-
-	conn, err := GetPostgresConnection(pgc)
-	if err != nil {
-		return nil, fmt.Errorf("unexpected error - %w", err)
-	}
-
-	defer func() {
-		closeErr := conn.Close(ctx)
-
-		if closeErr != nil {
-			err = errors.Join(err, fmt.Errorf("close connection: %w", closeErr))
-		}
-	}()
-
-	rows, err := conn.Query(ctx, sql, arguments...)
+func (pgb *PgBox) ExecuteQuery(ctx context.Context, sql string, arguments ...any) (pgx.Rows, error) {
+	rows, err := pgb.Conn.Query(ctx, sql, arguments...)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %w", err)
 	}
@@ -85,23 +67,8 @@ func ExecuteQuery(pgc *postgres.PostgresContainer, sql string, arguments ...any)
 	return rows, nil
 }
 
-func ExecuteQueryAndCollectRows[T any](pgc *postgres.PostgresContainer, sql string, arguments ...any) ([]T, error) {
-	ctx := context.Background()
-
-	conn, err := GetPostgresConnection(pgc)
-	if err != nil {
-		return nil, fmt.Errorf("unexpected error - %w", err)
-	}
-
-	defer func() {
-		closeErr := conn.Close(ctx)
-
-		if closeErr != nil {
-			err = errors.Join(err, fmt.Errorf("close connection: %w", closeErr))
-		}
-	}()
-
-	rows, err := conn.Query(ctx, sql, arguments...)
+func ExecuteQueryAndCollectRows[T any](ctx context.Context, pgb *PgBox, sql string, arguments ...any) ([]T, error) {
+	rows, err := pgb.Conn.Query(ctx, sql, arguments...)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %w", err)
 	}

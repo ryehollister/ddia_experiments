@@ -2,33 +2,33 @@
 package career
 
 import (
-	"ddia_experiments/internal/database/pgbox"
+	"context"
 
-	"github.com/testcontainers/testcontainers-go/modules/postgres"
+	"ddia_experiments/internal/database/pgbox"
 )
 
-func CreateTables(pgc *postgres.PostgresContainer) error {
-	err := CreateUsersTable(pgc)
+func CreateTables(ctx context.Context, pgb *pgbox.PgBox) error {
+	err := CreateUsersTable(ctx, pgb)
 	if err != nil {
 		return err
 	}
 
-	err = CreateRegionsTable(pgc)
+	err = CreateRegionsTable(ctx, pgb)
 	if err != nil {
 		return err
 	}
 
-	err = CreatePositionsTable(pgc)
+	err = CreatePositionsTable(ctx, pgb)
 	if err != nil {
 		return err
 	}
 
-	err = CreateEducationTable(pgc)
+	err = CreateEducationTable(ctx, pgb)
 	if err != nil {
 		return err
 	}
 
-	err = CreateContactInfoTable(pgc)
+	err = CreateContactInfoTable(ctx, pgb)
 	if err != nil {
 		return err
 	}
@@ -36,7 +36,7 @@ func CreateTables(pgc *postgres.PostgresContainer) error {
 	return nil
 }
 
-func CreateUsersTable(pgc *postgres.PostgresContainer) error {
+func CreateUsersTable(ctx context.Context, pgb *pgbox.PgBox) error {
 	cmd := `
 		CREATE TABLE users_table (
 			user_id int PRIMARY KEY,
@@ -47,10 +47,10 @@ func CreateUsersTable(pgc *postgres.PostgresContainer) error {
 		);
 	`
 
-	return pgbox.ExecuteCommand(pgc, cmd)
+	return pgb.ExecuteCommand(ctx, cmd)
 }
 
-func CreateRegionsTable(pgc *postgres.PostgresContainer) error {
+func CreateRegionsTable(ctx context.Context, pgb *pgbox.PgBox) error {
 	cmd := `
 		CREATE TABLE regions_table (
 			id int PRIMARY KEY,
@@ -68,10 +68,10 @@ func CreateRegionsTable(pgc *postgres.PostgresContainer) error {
 		;
 	`
 
-	return pgbox.ExecuteCommand(pgc, cmd)
+	return pgb.ExecuteCommand(ctx, cmd)
 }
 
-func CreatePositionsTable(pgc *postgres.PostgresContainer) error {
+func CreatePositionsTable(ctx context.Context, pgb *pgbox.PgBox) error {
 	cmd := `
 		CREATE TABLE positions_table (
 			id int PRIMARY KEY,
@@ -85,10 +85,10 @@ func CreatePositionsTable(pgc *postgres.PostgresContainer) error {
 		);
 	`
 
-	return pgbox.ExecuteCommand(pgc, cmd)
+	return pgb.ExecuteCommand(ctx, cmd)
 }
 
-func CreateEducationTable(pgc *postgres.PostgresContainer) error {
+func CreateEducationTable(ctx context.Context, pgb *pgbox.PgBox) error {
 	cmd := `
 		CREATE TABLE education_table (
 			user_id int PRIMARY KEY,
@@ -104,10 +104,10 @@ func CreateEducationTable(pgc *postgres.PostgresContainer) error {
 		;
 	`
 
-	return pgbox.ExecuteCommand(pgc, cmd)
+	return pgb.ExecuteCommand(ctx, cmd)
 }
 
-func CreateContactInfoTable(pgc *postgres.PostgresContainer) error {
+func CreateContactInfoTable(ctx context.Context, pgb *pgbox.PgBox) error {
 	cmd := `
 		CREATE TABLE contact_info_table (
 			user_id int PRIMARY KEY,
@@ -122,5 +122,5 @@ func CreateContactInfoTable(pgc *postgres.PostgresContainer) error {
 		;
 	`
 
-	return pgbox.ExecuteCommand(pgc, cmd)
+	return pgb.ExecuteCommand(ctx, cmd)
 }
