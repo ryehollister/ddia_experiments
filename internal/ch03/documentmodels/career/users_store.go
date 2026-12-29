@@ -46,7 +46,7 @@ func GetUser(ctx context.Context, ddbb *ddbbox.DdbBox, userID int) (*User, error
 	}
 
 	if len(out.Item) == 0 {
-		return nil, fmt.Errorf("user %d: not found", userID)
+		return nil, nil
 	}
 
 	var user User

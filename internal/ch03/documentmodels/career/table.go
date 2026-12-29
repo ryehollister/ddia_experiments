@@ -24,7 +24,7 @@ func CreateTable(ctx context.Context, ddbb *ddbbox.DdbBox) error {
 			AttributeDefinitions: []types.AttributeDefinition{
 				{
 					AttributeName: aws.String(PrimaryKey),
-					AttributeType: types.ScalarAttributeTypeS,
+					AttributeType: types.ScalarAttributeTypeN,
 				},
 			},
 			KeySchema: []types.KeySchemaElement{
