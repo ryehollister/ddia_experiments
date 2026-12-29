@@ -13,7 +13,7 @@ import (
 
 const (
 	TableName  = "user_table"
-	primaryKey = "userID"
+	PrimaryKey = "userID"
 )
 
 func CreateTable(ctx context.Context, ddbb *ddbbox.DdbBox) error {
@@ -23,13 +23,13 @@ func CreateTable(ctx context.Context, ddbb *ddbbox.DdbBox) error {
 			BillingMode: types.BillingModePayPerRequest,
 			AttributeDefinitions: []types.AttributeDefinition{
 				{
-					AttributeName: aws.String(primaryKey),
+					AttributeName: aws.String(PrimaryKey),
 					AttributeType: types.ScalarAttributeTypeS,
 				},
 			},
 			KeySchema: []types.KeySchemaElement{
 				{
-					AttributeName: aws.String(primaryKey),
+					AttributeName: aws.String(PrimaryKey),
 					KeyType:       types.KeyTypeHash,
 				},
 			},
