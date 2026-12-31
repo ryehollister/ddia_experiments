@@ -26,7 +26,8 @@ func UpsertUserDenormalized(ctx context.Context, pgb *pgbox.PgBox, user User) er
 			last_name = EXCLUDED.last_name,
 			photo_url = EXCLUDED.photo_url,
 			headline = EXCLUDED.headline,
-			region_id = EXCLUDED.region_id;
+			region_name = EXCLUDED.region_name;
+			positions = EXCLUDED.positions;
 	`
 
 	return pgb.ExecuteCommand(ctx, sql, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.RegionName, user.Positions)
