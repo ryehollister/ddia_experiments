@@ -2,13 +2,23 @@
 package career
 
 type User struct {
-	UserID    int        `json:"user_id"`
-	FirstName string     `json:"first_name"`
-	LastName  string     `json:"last_name"`
-	PhotoURL  string     `json:"photo_url"`
-	Headline  string     `json:"headline"`
-	Region    Region     `json:"region"`
-	Positions []Position `json:"positions"`
+	UserID     int        `json:"user_id"`
+	FirstName  string     `json:"first_name"`
+	LastName   string     `json:"last_name"`
+	PhotoURL   string     `json:"photo_url"`
+	Headline   string     `json:"headline"`
+	RegionName string     `json:"region"`
+	Positions  []Position `json:"positions"`
+}
+
+type NormalizedUser struct {
+	UserID    int           `json:"user_id"`
+	FirstName string        `json:"first_name"`
+	LastName  string        `json:"last_name"`
+	PhotoURL  string        `json:"photo_url"`
+	Headline  string        `json:"headline"`
+	Region    RegionRow     `json:"region"`
+	Positions []PositionRow `json:"positions"`
 }
 
 type UserRow struct {
@@ -19,7 +29,6 @@ type UserRow struct {
 	Headline  string `db:"headline"`
 	RegionID  int    `db:"region_id"`
 }
-
 type Region struct {
 	RegionName string `db:"region_name" json:"region_name"`
 }
