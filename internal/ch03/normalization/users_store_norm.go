@@ -62,16 +62,6 @@ func BulkUpsertUsers(ctx context.Context, pgb *pgbox.PgBox, users []NormalizedUs
 	const batchSize = 500
 	const colsPerRow = 6
 
-	positions := make([]PositionRow, len(users))
-	for _, u := range users {
-		positions = append(positions, u.Positions...)
-	}
-
-	err = BulkUpsertPositions(ctx, pgb, positions)
-	if err != nil {
-		return fmt.Errorf("failed to bulk update positions")
-	}
-
 	for start := 0; start < len(users); start += batchSize {
 		end := min(start+batchSize, len(users))
 		chunk := users[start:end]
@@ -116,6 +106,21 @@ func BulkUpsertUsers(ctx context.Context, pgb *pgbox.PgBox, users []NormalizedUs
 		if err != nil {
 			return fmt.Errorf("failed to bulk upsert users")
 		}
+	}
+
+	positionsCount := 0
+	for _, u := range users {
+		positionsCount += len(u.Positions)
+	}
+
+	positions := make([]PositionRow, 0, positionsCount)
+	for _, u := range users {
+		positions = append(positions, u.Positions...)
+	}
+
+	err = BulkUpsertPositions(ctx, pgb, positions)
+	if err != nil {
+		return fmt.Errorf("failed to bulk update positions")
 	}
 
 	return nil

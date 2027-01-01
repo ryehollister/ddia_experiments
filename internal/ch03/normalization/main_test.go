@@ -14,8 +14,7 @@ var globalPgb *pgbox.PgBox
 
 func TestMain(m *testing.M) {
 	ctx := context.Background()
-	userCount := 10
-	// userCount := 100_000
+	userCount := 100_000
 
 	pgb, err := pgbox.InitPgBox(ctx)
 	if err != nil {

@@ -70,7 +70,7 @@ func BulkUpsertPositions(ctx context.Context, pgb *pgbox.PgBox, positions []Posi
 		}
 
 		b.WriteString(`
-			ON CONFLICT (user_id) DO UPDATE
+			ON CONFLICT (id) DO UPDATE
 			SET
 				user_id = EXCLUDED.user_id,
 				job_title = EXCLUDED.job_title,
