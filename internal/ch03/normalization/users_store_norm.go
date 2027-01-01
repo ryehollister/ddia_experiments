@@ -4,6 +4,7 @@ package career
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"ddia_experiments/internal/database/pgbox"
 )
@@ -42,6 +43,73 @@ func UpsertUser(ctx context.Context, pgb *pgbox.PgBox, user NormalizedUser) erro
 		err = UpsertPosition(ctx, pgb, user.UserID, p)
 		if err != nil {
 			return fmt.Errorf("failed to upsert position %w", err)
+		}
+	}
+
+	return nil
+}
+
+func BulkUpsertUsers(ctx context.Context, pgb *pgbox.PgBox, users []NormalizedUser, regions []RegionRow) error {
+	if len(users) == 0 {
+		return nil
+	}
+
+	err := BulkUpsertRegions(ctx, pgb, regions)
+	if err != nil {
+		return fmt.Errorf("failed to bulk update regions")
+	}
+
+	const batchSize = 500
+	const colsPerRow = 6
+
+	for start := 0; start < len(users); start += batchSize {
+		end := min(start+batchSize, len(users))
+		chunk := users[start:end]
+
+		var b strings.Builder
+		b.WriteString(`
+			INSERT INTO users_table (
+				user_id,
+				first_name,
+				last_name,
+				photo_url,
+				headline,
+				region_id
+			)
+			VALUES
+		`)
+
+		args := make([]any, 0, len(chunk)*colsPerRow)
+		for i, user := range chunk {
+			if i > 0 {
+				b.WriteString(",\n")
+			}
+
+			base := i * colsPerRow
+			fmt.Fprintf(&b, "($%d, $%d, $%d, $%d, $%d, $%d)",
+				base+1, base+2, base+3, base+4, base+5, base+6,
+			)
+			args = append(args, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.Region.ID)
+		}
+
+		b.WriteString(`
+			ON CONFLICT (user_id) DO UPDATE
+			SET
+				first_name = EXCLUDED.first_name,
+				last_name = EXCLUDED.last_name,
+				photo_url = EXCLUDED.photo_url,
+				headline = EXCLUDED.headline,
+				region_id = EXCLUDED.region_id;
+		`)
+
+		fmt.Println(b.String())
+		fmt.Println("==============")
+		fmt.Println(args)
+
+		err := pgb.ExecuteCommand(ctx, b.String(), args...)
+		fmt.Println(err)
+		if err != nil {
+			return fmt.Errorf("failed to bulk upsert users")
 		}
 	}
 

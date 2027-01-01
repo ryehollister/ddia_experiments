@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"ddia_experiments/internal/database/pgbox"
 )
@@ -37,6 +38,65 @@ func UpsertUserDenormalized(ctx context.Context, pgb *pgbox.PgBox, user User) er
 	`
 
 	return pgb.ExecuteCommand(ctx, sql, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.RegionName, positionsJSON)
+}
+
+func BulkUpsertUsersDenormalized(ctx context.Context, pgb *pgbox.PgBox, users []User) error {
+	if len(users) == 0 {
+		return nil
+	}
+
+	const batchSize = 500
+	const colsPerRow = 7
+
+	for start := 0; start < len(users); start += batchSize {
+		end := min(start+batchSize, len(users))
+		chunk := users[start:end]
+
+		var b strings.Builder
+		b.WriteString(`
+			INSERT INTO users_table_denorm (
+				user_id,
+				first_name,
+				last_name,
+				photo_url,
+				headline,
+				region_name,
+				positions
+			)
+			VALUES
+		`)
+
+		args := make([]any, 0, len(chunk)*colsPerRow)
+		for i, user := range chunk {
+			if i > 0 {
+				b.WriteString(",\n")
+			}
+
+			base := i * colsPerRow
+			fmt.Fprintf(&b, "($%d, $%d, $%d, $%d, $%d, $%d, $%d)",
+				base+1, base+2, base+3, base+4, base+5, base+6, base+7,
+			)
+			args = append(args, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.RegionName, user.Positions)
+		}
+
+		b.WriteString(`
+			ON CONFLICT (user_id) DO UPDATE
+			SET
+				first_name = EXCLUDED.first_name,
+				last_name = EXCLUDED.last_name,
+				photo_url = EXCLUDED.photo_url,
+				headline = EXCLUDED.headline,
+				region_name = EXCLUDED.region_name,
+				positions = EXCLUDED.positions;
+		`)
+
+		err := pgb.ExecuteCommand(ctx, b.String(), args...)
+		if err != nil {
+			return fmt.Errorf("failed to bulk upsert denormalized users")
+		}
+	}
+
+	return nil
 }
 
 func GetUserDenormalized(ctx context.Context, pgb *pgbox.PgBox, userID int) (*User, error) {

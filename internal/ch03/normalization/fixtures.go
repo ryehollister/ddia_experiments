@@ -23,6 +23,29 @@ func (cg *CareerGenerator) NextID() int {
 	return int(cg.seq.Add(1))
 }
 
+func (cg *CareerGenerator) NewRegionRowsCatalog(count int) []RegionRow {
+	catalog := make([]RegionRow, count)
+
+	for i := range count {
+		r := RegionRow{
+			ID:         i + 1,
+			RegionName: fmt.Sprintf("%s, %s", cg.fake.City(), cg.fake.State()),
+		}
+
+		catalog[i] = r
+	}
+
+	return catalog
+}
+
+func (cg *CareerGenerator) RegionRowPicker(regioins []RegionRow) func() RegionRow {
+	return func() RegionRow {
+		index := cg.fake.Number(1, len(regioins)-1)
+
+		return regioins[index]
+	}
+}
+
 func (cg *CareerGenerator) RegionName() string {
 	return fmt.Sprintf("%s, %s", cg.fake.City(), cg.fake.State())
 }
@@ -66,7 +89,7 @@ func (cg *CareerGenerator) PositionRowsSlice(userID int, count int) []PositionRo
 	return p
 }
 
-func (cg *CareerGenerator) DenormalizedUser(opts ...func(*User)) User {
+func (cg *CareerGenerator) DenormalizedUser(regionRowPicker func() RegionRow, opts ...func(*User)) User {
 	userID := cg.NextID()
 
 	u := User{
@@ -75,7 +98,7 @@ func (cg *CareerGenerator) DenormalizedUser(opts ...func(*User)) User {
 		LastName:   cg.fake.LastName(),
 		PhotoURL:   fmt.Sprintf("https://cdn.example.test/avatars/%d", userID),
 		Headline:   cg.fake.JobTitle(),
-		RegionName: cg.RegionName(),
+		RegionName: regionRowPicker().RegionName,
 		Positions:  cg.PositionsSlice(userID, cg.fake.Number(1, 4)),
 	}
 
@@ -86,7 +109,7 @@ func (cg *CareerGenerator) DenormalizedUser(opts ...func(*User)) User {
 	return u
 }
 
-func (cg *CareerGenerator) NormalizedUser(opts ...func(*NormalizedUser)) NormalizedUser {
+func (cg *CareerGenerator) NormalizedUser(regionRowPicker func() RegionRow, opts ...func(*NormalizedUser)) NormalizedUser {
 	userID := cg.NextID()
 
 	u := NormalizedUser{
@@ -95,7 +118,7 @@ func (cg *CareerGenerator) NormalizedUser(opts ...func(*NormalizedUser)) Normali
 		LastName:  cg.fake.LastName(),
 		PhotoURL:  fmt.Sprintf("https://cdn.example.test/avatars/%d", userID),
 		Headline:  cg.fake.JobTitle(),
-		Region:    cg.RegionRow(),
+		Region:    regionRowPicker(),
 		Positions: cg.PositionRowsSlice(userID, cg.fake.Number(1, 4)),
 	}
 

@@ -9,18 +9,24 @@ import (
 
 func SeedNormalizedUsers(ctx context.Context, pgb *pgbox.PgBox, count int) error {
 	cg := NewCareerGenerator(0)
+	regions := cg.NewRegionRowsCatalog(500)
+	regionRowPicker := cg.RegionRowPicker(regions)
 
 	err := CreateNormalizedTable(ctx, pgb)
 	if err != nil {
 		return err
 	}
 
-	for range count {
-		u := cg.NormalizedUser()
-		err := UpsertUser(ctx, pgb, u)
-		if err != nil {
-			return err
-		}
+	users := make([]NormalizedUser, count)
+
+	for i := range count {
+		u := cg.NormalizedUser(regionRowPicker)
+		users[i] = u
+	}
+
+	err = BulkUpsertUsers(ctx, pgb, users, regions)
+	if err != nil {
+		return err
 	}
 
 	return nil
@@ -28,18 +34,24 @@ func SeedNormalizedUsers(ctx context.Context, pgb *pgbox.PgBox, count int) error
 
 func SeedDenormalizedUsers(ctx context.Context, pgb *pgbox.PgBox, count int) error {
 	cg := NewCareerGenerator(0)
+	regions := cg.NewRegionRowsCatalog(500)
+	regionRowPicker := cg.RegionRowPicker(regions)
 
 	err := CreateDenormalizedTable(ctx, pgb)
 	if err != nil {
 		return err
 	}
 
-	for range count {
-		u := cg.DenormalizedUser()
-		err = UpsertUserDenormalized(ctx, pgb, u)
-		if err != nil {
-			return err
-		}
+	users := make([]User, count)
+
+	for i := range count {
+		u := cg.DenormalizedUser(regionRowPicker)
+		users[i] = u
+	}
+
+	err = BulkUpsertUsersDenormalized(ctx, pgb, users)
+	if err != nil {
+		return err
 	}
 
 	return nil
