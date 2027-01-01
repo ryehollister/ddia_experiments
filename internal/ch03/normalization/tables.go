@@ -82,7 +82,7 @@ func CreateDenormalizedTable(ctx context.Context, pgb *pgbox.PgBox) error {
 	cmd := `
 		CREATE TYPE job_position AS (
 			job_title varchar(255),
-			organization varchar(255)
+			organization varchar(255),
 		);
 
 		CREATE TABLE users_table_denorm (

@@ -66,7 +66,7 @@ func (cg *CareerGenerator) PositionRowsSlice(userID int, count int) []PositionRo
 	return p
 }
 
-func (cg *CareerGenerator) UserDenormalized(opts ...func(*User)) User {
+func (cg *CareerGenerator) DenormalizedUser(opts ...func(*User)) User {
 	userID := cg.NextID()
 
 	u := User{
