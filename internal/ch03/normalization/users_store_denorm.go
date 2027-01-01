@@ -3,12 +3,18 @@ package career
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 
 	"ddia_experiments/internal/database/pgbox"
 )
 
 func UpsertUserDenormalized(ctx context.Context, pgb *pgbox.PgBox, user User) error {
+	positionsJSON, err := json.Marshal(user.Positions)
+	if err != nil {
+		return fmt.Errorf("marshal positions: %w", err)
+	}
+
 	sql := `
 		INSERT INTO users_table_denorm (
 			user_id,
@@ -17,20 +23,20 @@ func UpsertUserDenormalized(ctx context.Context, pgb *pgbox.PgBox, user User) er
 			photo_url,
 			headline,
 			region_name,
-			positions,
+			positions
 		)
-		VALUES ($1, $2, $3, $4, $5, $6)
+		VALUES ($1, $2, $3, $4, $5, $6, $7)
 		ON CONFLICT (user_id) DO UPDATE
 		SET
 			first_name = EXCLUDED.first_name,
 			last_name = EXCLUDED.last_name,
 			photo_url = EXCLUDED.photo_url,
 			headline = EXCLUDED.headline,
-			region_name = EXCLUDED.region_name;
+			region_name = EXCLUDED.region_name,
 			positions = EXCLUDED.positions;
 	`
 
-	return pgb.ExecuteCommand(ctx, sql, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.RegionName, user.Positions)
+	return pgb.ExecuteCommand(ctx, sql, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.RegionName, positionsJSON)
 }
 
 func GetUserDenormalized(ctx context.Context, pgb *pgbox.PgBox, userID int) (*User, error) {

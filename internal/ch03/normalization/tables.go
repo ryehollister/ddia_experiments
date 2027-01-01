@@ -80,11 +80,6 @@ func CreatePositionsTable(ctx context.Context, pgb *pgbox.PgBox) error {
 
 func CreateDenormalizedTable(ctx context.Context, pgb *pgbox.PgBox) error {
 	cmd := `
-		CREATE TYPE job_position AS (
-			job_title varchar(255),
-			organization varchar(255),
-		);
-
 		CREATE TABLE users_table_denorm (
 			user_id int PRIMARY KEY,
 			first_name varchar(255),
@@ -92,7 +87,7 @@ func CreateDenormalizedTable(ctx context.Context, pgb *pgbox.PgBox) error {
 			photo_url varchar(255),
 			headline varchar(255),
 			region_name varchar(255),
-			positions job_position[]
+	    positions    jsonb NOT NULL DEFAULT '[]'::jsonb
 		);
 	`
 
