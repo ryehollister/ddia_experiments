@@ -99,13 +99,13 @@ func BulkUpsertUsersDenormalized(ctx context.Context, pgb *pgbox.PgBox, users []
 	return nil
 }
 
-func GetUserDenormalized(ctx context.Context, pgb *pgbox.PgBox, userID int) (*User, error) {
+func GetUsersInRegionDenormalized(ctx context.Context, pgb *pgbox.PgBox, regionName string) (*User, error) {
 	sql := `
 		SELECT * FROM users_table_denorm 
-			WHERE user_id=$1
+			WHERE region_name=$1
 	`
 
-	users, err := pgbox.ExecuteQueryAndCollectRows[User](ctx, pgb, sql, userID)
+	users, err := pgbox.ExecuteQueryAndCollectRows[User](ctx, pgb, sql, regionName)
 	if err != nil {
 		return nil, fmt.Errorf("unexpected error - %v", err)
 	}
