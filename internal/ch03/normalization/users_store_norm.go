@@ -132,7 +132,7 @@ func GetUser(ctx context.Context, pgb *pgbox.PgBox, userID int) (*User, error) {
 	}
 
 	sql := `
-		SELECT * FROM users_table 
+		SELECT * FROM users_table
 			WHERE user_id=$1
 	`
 

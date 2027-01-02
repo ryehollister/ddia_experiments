@@ -7,7 +7,7 @@
   - [x] Create denormalized table for job board database
   - [ ] Benchmark
     - [x] Get user
-    - [ ] Get users in region - rewrite plumbing to get catalog
+    - [x] Get users in region - rewrite plumbing to get catalog
     - [ ] Update user -> add position / remove position / update position / change region
     - [ ] Delete user
     - [ ] Update region name

@@ -10,11 +10,13 @@ import (
 	"ddia_experiments/internal/database/pgbox"
 )
 
-var globalPgb *pgbox.PgBox
+var (
+	globalPgb *pgbox.PgBox
+	UserCount = 100_000
+)
 
 func TestMain(m *testing.M) {
 	ctx := context.Background()
-	userCount := 100_000
 
 	pgb, err := pgbox.InitPgBox(ctx)
 	if err != nil {
@@ -22,13 +24,13 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 
-	err = SeedNormalizedUsers(ctx, pgb, userCount)
+	err = SeedNormalizedUsers(ctx, pgb, UserCount)
 	if err != nil {
 		log.Printf("seed normalized users: %v", err)
 		os.Exit(1)
 	}
 
-	err = SeedDenormalizedUsers(ctx, pgb, userCount)
+	err = SeedDenormalizedUsers(ctx, pgb, UserCount)
 	if err != nil {
 		log.Printf("seed denormalized users: %v", err)
 		os.Exit(1)

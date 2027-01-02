@@ -46,7 +46,7 @@ func (cg *CareerGenerator) NewRegionRowsCatalog() []RegionRow {
 
 func (cg *CareerGenerator) RegionRowPicker(regions []RegionRow) func() RegionRow {
 	return func() RegionRow {
-		index := cg.fake.Number(1, len(regions)-1)
+		index := cg.fake.Number(0, len(regions)-1)
 
 		return regions[index]
 	}

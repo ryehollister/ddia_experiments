@@ -7,10 +7,15 @@ import (
 )
 
 func BenchmarkGetUserNormalized(b *testing.B) {
-	userID := 1
 	for b.Loop() {
-		_, err := GetUserNormalized(b.Context(), globalPgb, userID)
-		userID++
+		userID := rand.IntN(UserCount) + 1
+
+		u, err := GetUserNormalized(b.Context(), globalPgb, userID)
+
+		if userID != u.UserID {
+			b.Fatalf("userID does not match %d - %d", userID, u.UserID)
+		}
+
 		if err != nil {
 			b.Fatalf("unexpected error - %v", err)
 		}
@@ -18,10 +23,14 @@ func BenchmarkGetUserNormalized(b *testing.B) {
 }
 
 func BenchmarkGetUserDenormalized(b *testing.B) {
-	userID := 1
 	for b.Loop() {
-		_, err := GetUser(b.Context(), globalPgb, userID)
-		userID++
+		userID := rand.IntN(UserCount) + 1
+
+		u, err := GetUserDenormalized(b.Context(), globalPgb, userID)
+		if userID != u.UserID {
+			b.Fatalf("userID does not match: %d - %d", userID, u.UserID)
+		}
+
 		if err != nil {
 			b.Fatalf("unexpected error - %v", err)
 		}
@@ -40,7 +49,12 @@ func BenchmarkGetUsersInRegionNormalized(b *testing.B) {
 		randomRegionIndex := rand.IntN(totalRegions)
 		region := regions[randomRegionIndex]
 
-		_, err := GetUsersInRegion(b.Context(), globalPgb, region.ID)
+		users, err := GetUsersInRegion(b.Context(), globalPgb, region.ID)
+
+		if len(users) > 0 && users[0].RegionName != region.RegionName {
+			b.Fatalf("regionName does not match: %s - %s", region.RegionName, users[0].RegionName)
+		}
+
 		if err != nil {
 			b.Fatalf("unexpected error - %v", err)
 		}
@@ -59,7 +73,12 @@ func BenchmarkGetUsersInRegionDenormalized(b *testing.B) {
 		randomRegionIndex := rand.IntN(totalRegions)
 		region := regions[randomRegionIndex]
 
-		_, err := GetUsersInRegionDenormalized(b.Context(), globalPgb, region.RegionName)
+		users, err := GetUsersInRegionDenormalized(b.Context(), globalPgb, region.RegionName)
+
+		if len(users) > 0 && users[0].RegionName != region.RegionName {
+			b.Fatalf("regionName does not match: %s - %s", region.RegionName, users[0].RegionName)
+		}
+
 		if err != nil {
 			b.Fatalf("unexpected error - %v", err)
 		}

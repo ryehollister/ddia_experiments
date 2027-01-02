@@ -103,7 +103,7 @@ func GetRegion(ctx context.Context, pgb *pgbox.PgBox, id int) (*RegionRow, error
 	}
 
 	if len(regions) == 0 {
-		return nil, fmt.Errorf("unexpected error - %v", err)
+		return nil, fmt.Errorf("region %d not found", id)
 	}
 
 	return &regions[0], nil

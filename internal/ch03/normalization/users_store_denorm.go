@@ -72,11 +72,16 @@ func BulkUpsertUsersDenormalized(ctx context.Context, pgb *pgbox.PgBox, users []
 				b.WriteString(",\n")
 			}
 
+			positionsJSON, err := json.Marshal(user.Positions)
+			if err != nil {
+				return fmt.Errorf("marshal positions for user %d: %w", user.UserID, err)
+			}
+
 			base := i * colsPerRow
 			fmt.Fprintf(&b, "($%d, $%d, $%d, $%d, $%d, $%d, $%d)",
 				base+1, base+2, base+3, base+4, base+5, base+6, base+7,
 			)
-			args = append(args, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.RegionName, user.Positions)
+			args = append(args, user.UserID, user.FirstName, user.LastName, user.PhotoURL, user.Headline, user.RegionName, positionsJSON)
 		}
 
 		b.WriteString(`
@@ -99,7 +104,25 @@ func BulkUpsertUsersDenormalized(ctx context.Context, pgb *pgbox.PgBox, users []
 	return nil
 }
 
-func GetUsersInRegionDenormalized(ctx context.Context, pgb *pgbox.PgBox, regionName string) (*User, error) {
+func GetUserDenormalized(ctx context.Context, pgb *pgbox.PgBox, userID int) (*User, error) {
+	sql := `
+		SELECT * FROM users_table_denorm
+			WHERE user_id=$1
+	`
+
+	users, err := pgbox.ExecuteQueryAndCollectRows[User](ctx, pgb, sql, userID)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	if len(users) == 0 {
+		return nil, nil
+	}
+
+	return &users[0], nil
+}
+
+func GetUsersInRegionDenormalized(ctx context.Context, pgb *pgbox.PgBox, regionName string) ([]User, error) {
 	sql := `
 		SELECT * FROM users_table_denorm 
 			WHERE region_name=$1
@@ -114,21 +137,16 @@ func GetUsersInRegionDenormalized(ctx context.Context, pgb *pgbox.PgBox, regionN
 		return nil, nil
 	}
 
-	return &users[0], nil
+	return users, nil
 }
 
 func DeleteUserDenormalized(ctx context.Context, pgb *pgbox.PgBox, userID int) error {
-	err := DeletePositions(ctx, pgb, userID)
-	if err != nil {
-		return fmt.Errorf("unexpected error - %w", err)
-	}
-
 	sql := `
 		DELETE FROM users_table_denorm 
 			WHERE user_id=$1
 	`
 
-	err = pgb.ExecuteCommand(ctx, sql, userID)
+	err := pgb.ExecuteCommand(ctx, sql, userID)
 	if err != nil {
 		return fmt.Errorf("unexpected error - %w", err)
 	}
