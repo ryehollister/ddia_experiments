@@ -7,9 +7,14 @@ import (
 	"ddia_experiments/internal/database/pgbox"
 )
 
+var (
+	seed       uint64 = 0
+	maxRegions        = 500
+)
+
 func SeedNormalizedUsers(ctx context.Context, pgb *pgbox.PgBox, count int) error {
-	cg := NewCareerGenerator(0)
-	regions := cg.NewRegionRowsCatalog(500)
+	cg := NewCareerGenerator(seed, maxRegions)
+	regions := cg.NewRegionRowsCatalog()
 	regionRowPicker := cg.RegionRowPicker(regions)
 
 	err := CreateNormalizedTable(ctx, pgb)
@@ -17,10 +22,10 @@ func SeedNormalizedUsers(ctx context.Context, pgb *pgbox.PgBox, count int) error
 		return err
 	}
 
-	users := make([]NormalizedUser, count)
+	users := make([]UserNormalized, count)
 
 	for i := range count {
-		u := cg.NormalizedUser(regionRowPicker)
+		u := cg.UserNormalized(regionRowPicker)
 		users[i] = u
 	}
 
@@ -33,8 +38,8 @@ func SeedNormalizedUsers(ctx context.Context, pgb *pgbox.PgBox, count int) error
 }
 
 func SeedDenormalizedUsers(ctx context.Context, pgb *pgbox.PgBox, count int) error {
-	cg := NewCareerGenerator(0)
-	regions := cg.NewRegionRowsCatalog(500)
+	cg := NewCareerGenerator(seed, maxRegions)
+	regions := cg.NewRegionRowsCatalog()
 	regionRowPicker := cg.RegionRowPicker(regions)
 
 	err := CreateDenormalizedTable(ctx, pgb)

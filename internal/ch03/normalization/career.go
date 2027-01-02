@@ -11,7 +11,7 @@ type User struct {
 	Positions  []Position `json:"positions"`
 }
 
-type NormalizedUser struct {
+type UserNormalized struct {
 	UserID    int           `json:"user_id"`
 	FirstName string        `json:"first_name"`
 	LastName  string        `json:"last_name"`

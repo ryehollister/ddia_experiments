@@ -9,7 +9,7 @@ import (
 	"ddia_experiments/internal/database/pgbox"
 )
 
-func UpsertUser(ctx context.Context, pgb *pgbox.PgBox, user NormalizedUser) error {
+func UpsertUser(ctx context.Context, pgb *pgbox.PgBox, user UserNormalized) error {
 	err := UpsertRegion(ctx, pgb, user.Region)
 	if err != nil {
 		return fmt.Errorf("unexpected error %w", err)
@@ -49,7 +49,7 @@ func UpsertUser(ctx context.Context, pgb *pgbox.PgBox, user NormalizedUser) erro
 	return nil
 }
 
-func BulkUpsertUsers(ctx context.Context, pgb *pgbox.PgBox, users []NormalizedUser, regions []RegionRow) error {
+func BulkUpsertUsers(ctx context.Context, pgb *pgbox.PgBox, users []UserNormalized, regions []RegionRow) error {
 	if len(users) == 0 {
 		return nil
 	}
@@ -169,6 +169,96 @@ func GetUser(ctx context.Context, pgb *pgbox.PgBox, userID int) (*User, error) {
 			Organization: p.Organization,
 		})
 	}
+
+	return &user, nil
+}
+
+func GetUsersInRegion(ctx context.Context, pgb *pgbox.PgBox, regionID int) ([]User, error) {
+	sql := `
+		SELECT * FROM users_table 
+			WHERE region_id=$1
+	`
+
+	userRows, err := pgbox.ExecuteQueryAndCollectRows[UserRow](ctx, pgb, sql, regionID)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	if len(userRows) == 0 {
+		return nil, nil
+	}
+
+	region, err := GetRegion(ctx, pgb, regionID)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	users := make([]User, len(userRows))
+
+	for i, userRow := range userRows {
+		users[i] = User{
+			UserID:     userRow.UserID,
+			FirstName:  userRow.FirstName,
+			LastName:   userRow.LastName,
+			PhotoURL:   userRow.PhotoURL,
+			Headline:   userRow.Headline,
+			RegionName: region.RegionName,
+		}
+
+		positions, err := GetPositions(ctx, pgb, userRow.UserID)
+		if err != nil {
+			return nil, fmt.Errorf("unexpected error - %v", err)
+		}
+
+		for _, p := range *positions {
+			users[i].Positions = append(users[i].Positions, Position{
+				JobTitle:     p.JobTitle,
+				Organization: p.Organization,
+			})
+		}
+	}
+
+	return users, nil
+}
+
+func GetUserNormalized(ctx context.Context, pgb *pgbox.PgBox, userID int) (*UserNormalized, error) {
+	user := UserNormalized{
+		UserID: userID,
+	}
+
+	sql := `
+		SELECT * FROM users_table 
+			WHERE user_id=$1
+	`
+
+	users, err := pgbox.ExecuteQueryAndCollectRows[UserRow](ctx, pgb, sql, userID)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	if len(users) == 0 {
+		return nil, nil
+	}
+
+	user.FirstName = users[0].FirstName
+	user.LastName = users[0].LastName
+	user.PhotoURL = users[0].PhotoURL
+	user.Headline = users[0].Headline
+	regionID := users[0].RegionID
+
+	region, err := GetRegion(ctx, pgb, regionID)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	user.Region = *region
+
+	positions, err := GetPositions(ctx, pgb, userID)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	user.Positions = *positions
 
 	return &user, nil
 }

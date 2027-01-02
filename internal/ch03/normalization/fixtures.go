@@ -9,58 +9,51 @@ import (
 )
 
 type CareerGenerator struct {
-	fake *gofakeit.Faker
-	seq  atomic.Uint64
+	fake          *gofakeit.Faker
+	maxRegions    int
+	userIDSeq     atomic.Uint64
+	positionIDSeq atomic.Uint64
 }
 
-func NewCareerGenerator(seed uint64) *CareerGenerator {
+func NewCareerGenerator(seed uint64, maxRegions int) *CareerGenerator {
 	return &CareerGenerator{
-		fake: gofakeit.New(seed),
+		fake:       gofakeit.New(seed),
+		maxRegions: maxRegions,
 	}
 }
 
-func (cg *CareerGenerator) NextID() int {
-	return int(cg.seq.Add(1))
+func (cg *CareerGenerator) NextUserID() int {
+	return int(cg.userIDSeq.Add(1))
 }
 
-func (cg *CareerGenerator) NewRegionRowsCatalog(count int) []RegionRow {
-	catalog := make([]RegionRow, count)
+func (cg *CareerGenerator) NextPositionID() int {
+	return int(cg.positionIDSeq.Add(1))
+}
 
-	for i := range count {
+func (cg *CareerGenerator) NewRegionRowsCatalog() []RegionRow {
+	catalog := make([]RegionRow, cg.maxRegions)
+
+	for i := range cg.maxRegions {
 		r := RegionRow{
 			ID:         i + 1,
 			RegionName: fmt.Sprintf("%s, %s", cg.fake.City(), cg.fake.State()),
 		}
-
 		catalog[i] = r
 	}
 
 	return catalog
 }
 
-func (cg *CareerGenerator) RegionRowPicker(regioins []RegionRow) func() RegionRow {
+func (cg *CareerGenerator) RegionRowPicker(regions []RegionRow) func() RegionRow {
 	return func() RegionRow {
-		index := cg.fake.Number(1, len(regioins)-1)
+		index := cg.fake.Number(1, len(regions)-1)
 
-		return regioins[index]
+		return regions[index]
 	}
 }
 
 func (cg *CareerGenerator) RegionName() string {
 	return fmt.Sprintf("%s, %s", cg.fake.City(), cg.fake.State())
-}
-
-func (cg *CareerGenerator) RegionRow(opts ...func(*RegionRow)) RegionRow {
-	r := RegionRow{
-		ID:         cg.fake.Number(1, 500),
-		RegionName: fmt.Sprintf("%s, %s", cg.fake.City(), cg.fake.State()),
-	}
-
-	for _, opt := range opts {
-		opt(&r)
-	}
-
-	return r
 }
 
 func (cg *CareerGenerator) PositionsSlice(userID int, count int) []Position {
@@ -79,7 +72,7 @@ func (cg *CareerGenerator) PositionRowsSlice(userID int, count int) []PositionRo
 	p := make([]PositionRow, count)
 	for i := range p {
 		p[i] = PositionRow{
-			ID:           cg.NextID(),
+			ID:           cg.NextPositionID(),
 			UserID:       userID,
 			JobTitle:     cg.fake.JobTitle(),
 			Organization: cg.fake.Company(),
@@ -90,7 +83,7 @@ func (cg *CareerGenerator) PositionRowsSlice(userID int, count int) []PositionRo
 }
 
 func (cg *CareerGenerator) DenormalizedUser(regionRowPicker func() RegionRow, opts ...func(*User)) User {
-	userID := cg.NextID()
+	userID := cg.NextUserID()
 
 	u := User{
 		UserID:     userID,
@@ -109,10 +102,10 @@ func (cg *CareerGenerator) DenormalizedUser(regionRowPicker func() RegionRow, op
 	return u
 }
 
-func (cg *CareerGenerator) NormalizedUser(regionRowPicker func() RegionRow, opts ...func(*NormalizedUser)) NormalizedUser {
-	userID := cg.NextID()
+func (cg *CareerGenerator) UserNormalized(regionRowPicker func() RegionRow, opts ...func(*UserNormalized)) UserNormalized {
+	userID := cg.NextUserID()
 
-	u := NormalizedUser{
+	u := UserNormalized{
 		UserID:    userID,
 		FirstName: cg.fake.FirstName(),
 		LastName:  cg.fake.LastName(),

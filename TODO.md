@@ -3,11 +3,11 @@
 ## In Progress
 
 - [ ] Chapter 3: Normalized data
-  - [ ] Create normalized table for job board database
-  - [ ] Create denormalized table for job board database
+  - [x] Create normalized table for job board database
+  - [x] Create denormalized table for job board database
   - [ ] Benchmark
-    - [ ] Get user
-    - [ ] Get users in region
+    - [x] Get user
+    - [ ] Get users in region - rewrite plumbing to get catalog
     - [ ] Update user -> add position / remove position / update position / change region
     - [ ] Delete user
     - [ ] Update region name

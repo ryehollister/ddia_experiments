@@ -78,6 +78,19 @@ func BulkUpsertRegions(ctx context.Context, pgb *pgbox.PgBox, regions []RegionRo
 	return nil
 }
 
+func GetRegions(ctx context.Context, pgb *pgbox.PgBox) ([]RegionRow, error) {
+	sql := `
+		SELECT * FROM regions_table 
+	`
+
+	regions, err := pgbox.ExecuteQueryAndCollectRows[RegionRow](ctx, pgb, sql)
+	if err != nil {
+		return nil, fmt.Errorf("unexpected error - %v", err)
+	}
+
+	return regions, nil
+}
+
 func GetRegion(ctx context.Context, pgb *pgbox.PgBox, id int) (*RegionRow, error) {
 	sql := `
 		SELECT * FROM regions_table 
